@@ -1,0 +1,438 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HankStudio — Downloads</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#09090B',
+        'sidebar': '#101013',
+        'surface': '#141418',
+        'surface-elevated': '#1B1B20',
+        'border': '#292930',
+        'border-subtle': '#1E1E24',
+        'on-surface': '#F4F4F5',
+        'on-surface-secondary': '#A1A1AA',
+        'on-surface-muted': '#71717A',
+        'accent': '#8B5CF6',
+        'accent-hover': '#A78BFA',
+        'accent-tint': '#1E1833',
+        'accent-border': '#3B2D66',
+        'primary': '#6D28D9',
+        'on-primary': '#FFFFFF',
+        'badge-surface': '#162620',
+        'badge-text': '#4ADE80',
+        'badge-border': '#233D32',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section-gap': '36px',
+        'page-x': '40px',
+        'page-y': '28px',
+        'sidebar-w': '250px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-hover': '150ms',
+        'drawer-slide': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-slide': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-canvas text-on-surface font-body antialiased selection:bg-accent selection:text-on-primary">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row bg-canvas" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-canvas/80 z-40 hidden lg:hidden" aria-hidden="true"></div>
+
+    <!-- Fixed Left Sidebar -->
+    <aside id="app-sidebar" aria-label="Primary Navigation" class="fixed inset-y-0 left-0 z-50 w-sidebar-w min-h-[1024px] bg-sidebar border-r border-border flex flex-col justify-between p-gutter-lg -translate-x-full lg:translate-x-0 transition-transform duration-drawer-slide ease-drawer-slide" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between px-gutter-xs pt-gutter-xs">
+          <a href="index.html" class="flex items-center gap-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-DEFAULT">
+            <span class="w-8 h-8 rounded-DEFAULT bg-primary flex items-center justify-center text-on-primary font-headline text-title-md shrink-0">H</span>
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">HankStudio</span>
+          </a>
+          <button id="sidebar-close" type="button" aria-label="Close navigation" class="lg:hidden p-1.5 rounded-DEFAULT text-on-surface-secondary hover:text-on-surface hover:bg-surface-elevated">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-4 h-4" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+          </button>
+        </div>
+
+        <button id="search-trigger" type="button" class="w-full flex items-center justify-between gap-gutter-xs bg-surface border border-border hover:bg-surface-elevated rounded-DEFAULT px-gutter-sm py-gutter-sm text-on-surface-secondary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="flex items-center gap-gutter-xs min-w-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="search" class="lucide lucide-search w-3.5 h-3.5 text-on-surface-secondary shrink-0" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm whitespace-nowrap">Search anything...</span>
+          </span>
+          
+        </button>
+
+        <nav aria-label="Main Menu" class="flex flex-col gap-gutter-xs">
+          <a href="index.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-DEFAULT text-on-surface-secondary hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="home" class="lucide lucide-home w-4 h-4 shrink-0" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Home</span>
+          </a>
+          <a href="products.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-DEFAULT text-on-surface-secondary hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="layout-grid" class="lucide lucide-layout-grid w-4 h-4 shrink-0" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Products</span>
+          </a>
+          <a href="free-tools.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-DEFAULT text-on-surface-secondary hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="wrench" class="lucide lucide-wrench w-4 h-4 shrink-0" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Web Tools</span>
+          </a>
+          <a href="index.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-DEFAULT bg-accent-tint border border-accent-border text-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-current="page">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" class="lucide lucide-download w-4 h-4 text-accent shrink-0" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Downloads</span>
+          </a>
+          <a href="about.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-DEFAULT text-on-surface-secondary hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="info" class="lucide lucide-info w-4 h-4 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+            <span data-design-text-token="label-md" class="font-label text-label-md">About</span>
+          </a>
+          <a href="contact.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-DEFAULT text-on-surface-secondary hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="mail" class="lucide lucide-mail w-4 h-4 shrink-0" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"></path><rect x="2" y="4" width="20" height="16" rx="2"></rect></svg>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Contact</span>
+          </a>
+        </nav>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-md p-gutter-lg flex flex-col items-center text-center gap-gutter-md">
+          <span class="w-9 h-9 rounded-DEFAULT bg-accent-tint border border-accent-border flex items-center justify-center text-accent">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="rocket" class="lucide lucide-rocket w-4 h-4" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path></svg>
+          </span>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface text-balance">Build Smarter with HankStudio</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary text-pretty">Innovative software &amp; useful tools for everyone.</p>
+          </div>
+          <a href="products.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT bg-primary hover:bg-accent text-on-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Explore Now</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-right" class="lucide lucide-arrow-right w-3.5 h-3.5" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </a>
+        </article>
+      </div>
+
+      <div class="flex flex-col items-center gap-gutter-md pt-gutter-lg">
+        <div role="group" aria-label="Theme toggle" class="inline-flex items-center gap-1 p-1 rounded-full bg-surface border border-border">
+          <button id="theme-light-btn" type="button" aria-label="Light theme" class="w-8 h-7 rounded-full flex items-center justify-center text-on-surface-secondary hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sun" class="lucide lucide-sun w-3.5 h-3.5" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+          </button>
+          <button id="theme-dark-btn" type="button" aria-label="Dark theme" aria-pressed="true" class="w-8 h-7 rounded-full flex items-center justify-center bg-accent-tint text-accent border border-accent-border transition-colors duration-state-change ease-state-change">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="moon" class="lucide lucide-moon w-3.5 h-3.5" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+          </button>
+        </div>
+        <div class="text-center flex flex-col gap-0.5">
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-secondary">© 2026 HankStudio</p>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-secondary">All rights reserved.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div id="top" class="flex-1 min-w-0 lg:pl-sidebar-w flex flex-col">
+
+      <header class="w-full px-gutter-lg md:px-page-x pt-gutter-xl pb-gutter-sm flex items-center justify-between lg:justify-end gap-gutter-md">
+        <div class="flex items-center gap-gutter-md lg:hidden">
+          <button id="sidebar-open" type="button" aria-label="Open navigation" class="p-2 rounded-DEFAULT bg-surface border border-border text-on-surface hover:bg-surface-elevated">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="menu" class="lucide lucide-menu w-5 h-5" aria-hidden="true"><path d="M4 12h16"></path><path d="M4 18h16"></path><path d="M4 6h16"></path></svg>
+          </button>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">HankStudio</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <a href="#releases" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-DEFAULT bg-primary hover:bg-accent text-on-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" class="lucide lucide-download w-4 h-4" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Download Hub</span>
+          </a>
+          <span class="hidden sm:block h-5 w-px bg-border" aria-hidden="true"></span>
+          <div class="hidden sm:flex items-center gap-gutter-sm">
+            <a href="https://github.com/HankStuidocom" target="_blank" rel="noopener noreferrer" aria-label="HankStudio on GitHub" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface border border-border text-on-surface-secondary hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg>
+            </a>
+            <a href="#youtube" aria-label="HankStudio on YouTube" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface border border-border text-on-surface-secondary hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"></path></svg>
+            </a>
+            <a href="#discord" aria-label="HankStudio on Discord" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface border border-border text-on-surface-secondary hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"></path></svg>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main id="releases" class="w-full max-w-6xl mx-auto px-gutter-lg md:px-page-x pb-section-gap flex flex-col gap-section-gap">
+
+        <!-- Page Header -->
+        <section aria-labelledby="downloads-heading" class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg pt-gutter-md border-b border-border pb-gutter-xl">
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-1 h-6 rounded-full bg-accent shrink-0" aria-hidden="true"></span>
+              <h1 id="downloads-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Download Hub</h1>
+            </div>
+            
+          </div>
+        </section>
+
+        <!-- Release Rows -->
+        <section aria-label="Available software releases" class="flex flex-col gap-gutter-md">
+
+          <!-- Release 1: Velxora PDF Editor (Update Available) -->
+          <article data-app-id="velxora" data-state="update" class="app-row bg-surface border border-border rounded-md p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-11 h-11 rounded-DEFAULT bg-accent-tint border border-accent-border flex items-center justify-center shrink-0 text-accent-hover">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="file-text" class="lucide lucide-file-text w-5 h-5" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
+              </div>
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Velxora PDF Editor</h2>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs px-1.5 py-0.5 rounded-sm bg-badge-surface text-badge-text border border-badge-border">v1.2</span>
+              </div>
+            </div>
+
+            <div class="app-controls flex flex-wrap items-center gap-gutter-sm shrink-0">
+              <button type="button" data-action="update" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-primary hover:bg-accent text-on-primary transition-colors duration-state-change ease-state-change">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="refresh-cw" class="lucide lucide-refresh-cw w-4 h-4" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Update</span>
+              </button>
+              <a href="#launch-velxora" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-surface-elevated border border-border hover:bg-surface text-on-surface transition-colors duration-state-change ease-state-change">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="external-link" class="lucide lucide-external-link w-4 h-4" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Launch App</span>
+              </a>
+              <button type="button" data-action="delete" aria-label="Delete Velxora PDF Editor" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-surface-elevated border border-border hover:bg-surface text-on-surface-secondary hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trash-2" class="lucide lucide-trash-2 w-4 h-4" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Delete</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Release 2: GroceryMom (Installing / Progress Bar) -->
+          <article data-app-id="grocerymom" data-state="downloading" class="app-row bg-surface border border-border rounded-md p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-11 h-11 rounded-DEFAULT bg-surface-elevated border border-border flex items-center justify-center shrink-0 text-on-surface">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="shopping-cart" class="lucide lucide-shopping-cart w-5 h-5" aria-hidden="true"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>
+              </div>
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">GroceryMom</h2>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs px-1.5 py-0.5 rounded-sm bg-badge-surface text-badge-text border border-badge-border">v2.5</span>
+              </div>
+            </div>
+
+            <div class="app-controls flex flex-col sm:flex-row sm:items-center gap-gutter-md w-full md:w-auto">
+              <div class="flex flex-col gap-gutter-xs min-w-52 flex-1">
+                <div class="flex items-center justify-between gap-gutter-md">
+                  <span data-design-text-token="label-sm" class="progress-status font-label text-label-sm text-on-surface-secondary">Installing... 2s left</span>
+                  <span data-design-text-token="mono-xs" class="progress-pct font-mono text-mono-xs text-accent-hover tabular-nums">68%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-canvas border border-border overflow-hidden">
+                  <div class="progress-fill h-full bg-primary rounded-full" style="width: 68%;"></div>
+                </div>
+              </div>
+              <button type="button" data-action="cancel" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-surface-elevated border border-border hover:bg-surface text-on-surface-secondary hover:text-on-surface transition-colors duration-state-change ease-state-change shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-4 h-4" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Cancel</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Release 3: AttendEase (Installed: Launch App + Delete) -->
+          <article data-app-id="attendease" data-state="installed" class="app-row bg-surface border border-border rounded-md p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-11 h-11 rounded-DEFAULT bg-surface-elevated border border-border flex items-center justify-center shrink-0 text-on-surface">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="graduation-cap" class="lucide lucide-graduation-cap w-5 h-5" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"></path><path d="M22 10v6"></path><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"></path></svg>
+              </div>
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">AttendEase</h2>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs px-1.5 py-0.5 rounded-sm bg-badge-surface text-badge-text border border-badge-border">v1.8</span>
+              </div>
+            </div>
+
+            <div class="app-controls flex flex-wrap items-center gap-gutter-sm shrink-0">
+              <a href="#launch-attendease" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-DEFAULT bg-primary hover:bg-accent text-on-primary transition-colors duration-state-change ease-state-change">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="external-link" class="lucide lucide-external-link w-4 h-4" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Launch App</span>
+              </a>
+              <button type="button" data-action="delete" aria-label="Delete AttendEase" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-surface-elevated border border-border hover:bg-surface text-on-surface-secondary hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trash-2" class="lucide lucide-trash-2 w-4 h-4" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Delete</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Release 4: Form Review Tool (Ready to Install) -->
+          <article data-app-id="form-review" data-state="idle" class="app-row bg-surface border border-border rounded-md p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-11 h-11 rounded-DEFAULT bg-badge-surface border border-badge-border flex items-center justify-center shrink-0 text-badge-text">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="clipboard-check" class="lucide lucide-clipboard-check w-5 h-5" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>
+              </div>
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Form Review Tool</h2>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs px-1.5 py-0.5 rounded-sm bg-badge-surface text-badge-text border border-badge-border">v1.0</span>
+              </div>
+            </div>
+
+            <div class="app-controls flex flex-wrap items-center gap-gutter-sm shrink-0">
+              <button type="button" data-action="install" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-DEFAULT bg-primary hover:bg-accent text-on-primary transition-colors duration-state-change ease-state-change">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" class="lucide lucide-download w-4 h-4" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Install</span>
+              </button>
+            </div>
+          </article>
+
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const openBtn = document.getElementById('sidebar-open');
+      const closeBtn = document.getElementById('sidebar-close');
+      const toggleDrawer = (open) => {
+        if (!sidebar || !backdrop) return;
+        sidebar.classList.toggle('-translate-x-full', !open);
+        backdrop.classList.toggle('hidden', !open);
+      };
+      if (openBtn) openBtn.addEventListener('click', () => toggleDrawer(true));
+      if (closeBtn) closeBtn.addEventListener('click', () => toggleDrawer(false));
+      if (backdrop) backdrop.addEventListener('click', () => toggleDrawer(false));
+
+      const renderInstalled = (row) => {
+        const controls = row.querySelector('.app-controls');
+        if (!controls) return;
+        row.dataset.state = 'installed';
+        controls.innerHTML = `
+          <a href="#launch-${row.dataset.appId}" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-DEFAULT bg-primary hover:bg-accent text-on-primary transition-colors duration-state-change ease-state-change">
+            <i data-lucide="external-link" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Launch App</span>
+          </a>
+          <button type="button" data-action="delete" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-surface-elevated border border-border hover:bg-surface text-on-surface-secondary hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Delete</span>
+          </button>
+        `;
+        if (window.lucide) lucide.createIcons();
+      };
+
+      const renderIdle = (row) => {
+        const controls = row.querySelector('.app-controls');
+        if (!controls) return;
+        row.dataset.state = 'idle';
+        controls.innerHTML = `
+          <button type="button" data-action="install" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-DEFAULT bg-primary hover:bg-accent text-on-primary transition-colors duration-state-change ease-state-change">
+            <i data-lucide="download" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Install</span>
+          </button>
+        `;
+        if (window.lucide) lucide.createIcons();
+      };
+
+      const startProgress = (row, verb) => {
+        const controls = row.querySelector('.app-controls');
+        if (!controls) return;
+        row.dataset.state = 'downloading';
+        let pct = 0;
+        let secs = 4;
+        controls.innerHTML = `
+          <div class="flex flex-col gap-gutter-xs min-w-52 flex-1">
+            <div class="flex items-center justify-between gap-gutter-md">
+              <span data-design-text-token="label-sm" class="progress-status font-label text-label-sm text-on-surface-secondary">${verb}... ${secs}s left</span>
+              <span data-design-text-token="mono-xs" class="progress-pct font-mono text-mono-xs text-accent-hover tabular-nums">0%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-canvas border border-border overflow-hidden">
+              <div class="progress-fill h-full bg-primary rounded-full" style="width: 0%;"></div>
+            </div>
+          </div>
+          <button type="button" data-action="cancel" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-surface-elevated border border-border hover:bg-surface text-on-surface-secondary hover:text-on-surface transition-colors duration-state-change ease-state-change shrink-0">
+            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Cancel</span>
+          </button>
+        `;
+        if (window.lucide) lucide.createIcons();
+
+        const timer = setInterval(() => {
+          if (row.dataset.state !== 'downloading') { clearInterval(timer); return; }
+          pct = Math.min(100, pct + 25);
+          secs = Math.max(0, secs - 1);
+          const statusEl = row.querySelector('.progress-status');
+          const pctEl = row.querySelector('.progress-pct');
+          const fillEl = row.querySelector('.progress-fill');
+          if (statusEl) statusEl.textContent = `${verb}... ${secs}s left`;
+          if (pctEl) pctEl.textContent = `${pct}%`;
+          if (fillEl) fillEl.style.width = `${pct}%`;
+          if (pct >= 100) {
+            clearInterval(timer);
+            renderInstalled(row);
+          }
+        }, 700);
+      };
+
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const row = btn.closest('.app-row');
+        if (!row) return;
+        const action = btn.dataset.action;
+        if (action === 'install') startProgress(row, 'Installing');
+        else if (action === 'update') startProgress(row, 'Updating');
+        else if (action === 'delete' || action === 'cancel') renderIdle(row);
+      });
+    });
+  </script>
+
+
+</body></html>
