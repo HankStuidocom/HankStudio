@@ -712,7 +712,6 @@
             return `<span class="inline-flex items-center gap-1.5"><i data-lucide="${iconName}" class="w-3.5 h-3.5"></i><span class="font-label text-label-sm">${escapeHtml(label)}</span></span>`;
           }).join('');
           const dlHref = p.downloadUrl || 'downloads.html';
-          const isExt = /^https?:\/\//i.test(dlHref) || dlHref.startsWith('uploads/');
           return `
             <article data-platforms="${escapeHtml(plats.join(' '))}" class="product-card h-full bg-surface border border-border rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-lg">
               <div class="flex flex-col gap-gutter-lg">
@@ -732,18 +731,38 @@
               </div>
               <footer class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-md border-t border-border-subtle">
                 <div class="flex items-center gap-gutter-md text-on-surface-secondary">${platBadges}</div>
-                <a href="${escapeHtml(dlHref)}" ${isExt ? 'target="_blank" rel="noopener noreferrer"' : ''} data-dl-prod-id="${escapeHtml(p.id)}" class="hs-prod-dl-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-DEFAULT bg-primary hover:bg-accent text-on-primary transition-colors duration-state-change ease-state-change">
+                <button type="button" data-dl-prod-id="${escapeHtml(p.id)}" class="hs-prod-dl-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-DEFAULT bg-primary hover:bg-accent text-on-primary transition-colors duration-state-change ease-state-change">
                   <span class="font-label text-label-sm">Download</span>
                   <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                </a>
+                </button>
               </footer>
             </article>
           `;
         }).join('');
         grid.querySelectorAll('.hs-prod-dl-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', async (e) => {
+            e.preventDefault();
             const prod = STUDIO_DATA.products.find((x) => x.id === btn.dataset.dlProdId);
-            if (prod) recordDownload(prod);
+            if (!prod) return;
+            recordDownload(prod);
+            const url = prod.downloadUrl || '';
+            if (url.startsWith('uploads/')) {
+              try {
+                const res = await fetch(url);
+                if (res.ok) {
+                  const blob = await res.blob();
+                  const a = document.createElement('a');
+                  a.href = URL.createObjectURL(blob);
+                  a.download = url.split('/').pop() || `${prod.name}.bin`;
+                  document.body.appendChild(a);
+                  a.click();
+                  a.remove();
+                  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+                  return;
+                }
+              } catch {}
+            }
+            navigateTo('downloads.html', true);
           });
         });
       }
