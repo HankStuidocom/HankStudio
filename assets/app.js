@@ -839,38 +839,40 @@
               const fileUrl = btn.dataset.dlFile;
               const apps = getDownloadedApps();
               const app = apps.find((a) => a.id === id);
-              if (fileUrl) {
-                const isSameOrigin = fileUrl.startsWith('uploads/') || fileUrl.startsWith(window.location.origin);
-                const isDirectExt = /\.(apk|zip|exe|msi|dmg|pdf)$/i.test(fileUrl.split('?')[0]);
-                if (isSameOrigin || (isDirectExt && !/mediafire\.com|mega\.nz/i.test(fileUrl))) {
-                  try {
-                    const res = await fetch(fileUrl);
-                    if (res.ok) {
-                      const blob = await res.blob();
-                      const a = document.createElement('a');
-                      a.href = URL.createObjectURL(blob);
-                      a.download = fileUrl.split('/').pop() || `${app?.name || 'app'}.bin`;
-                      document.body.appendChild(a);
-                      a.click();
-                      a.remove();
-                      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-                      showToast(`Downloading ${app?.name || 'file'} to your device`, 'success');
-                      return;
-                    }
-                  } catch {}
-                }
-                const a = document.createElement('a');
-                a.href = fileUrl;
-                a.target = '_blank';
-                a.rel = 'noopener noreferrer';
-                if (isDirectExt) a.download = fileUrl.split('/').pop();
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                showToast(`Starting download for ${app?.name || 'app'}`, 'info');
+              if (!fileUrl) {
+                showToast(`No file uploaded yet for ${app?.name || 'this app'}`, 'warn');
                 return;
               }
-              showToast(`No file uploaded yet for ${app?.name || 'this app'}`, 'warn');
+              if (/mediafire\.com|mega\.nz/i.test(fileUrl)) {
+                showToast(`MediaFire/Mega page links cannot download inside HankStudio. Upload the file directly in HankStudio Developer.`, 'warn');
+                return;
+              }
+              const isSameOrigin = fileUrl.startsWith('uploads/') || fileUrl.startsWith(window.location.origin);
+              const isDirectExt = /\.(apk|zip|exe|msi|dmg|pdf)$/i.test(fileUrl.split('?')[0]);
+              if (isSameOrigin || isDirectExt) {
+                try {
+                  const res = await fetch(fileUrl);
+                  if (res.ok) {
+                    const blob = await res.blob();
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = fileUrl.split('/').pop() || `${app?.name || 'app'}.bin`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+                    showToast(`Downloading ${app?.name || 'file'} to your device`, 'success');
+                    return;
+                  }
+                } catch {}
+              }
+              // Direct attachment download inside same page via hidden iframe (no page redirect)
+              const iframe = document.createElement('iframe');
+              iframe.style.display = 'none';
+              iframe.src = fileUrl;
+              document.body.appendChild(iframe);
+              setTimeout(() => iframe.remove(), 15000);
+              showToast(`Starting download for ${app?.name || 'file'} on this page`, 'info');
             });
           });
 
