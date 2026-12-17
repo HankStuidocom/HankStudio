@@ -175,13 +175,13 @@
   "freeTools": [
     {
       "id": "pdf-merge",
-      "name": "PDF Merge",
-      "description": "Combine multiple PDFs locally.",
+      "name": "PDF Studio",
       "category": "PDF",
-      "icon": "files",
-      "logoUrl": "",
       "sizeMb": "",
-      "url": ""
+      "logoUrl": "",
+      "url": "https://openpdf-editor-vexlora.vercel.app",
+      "description": "PDF Edit",
+      "icon": "file-text"
     }
   ]
 }
