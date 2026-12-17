@@ -7,8 +7,9 @@
 
   const PAGE_CACHE = new Map();
   let isNavigating = false;
+  let STUDIO_DATA = null;
 
-  const SEARCH_INDEX = [
+  const DEFAULT_SEARCH_INDEX = [
     { title: 'Home', subtitle: 'Overview, featured apps & free tools', category: 'Page', url: 'index.html' },
     { title: 'Products', subtitle: 'Software catalog & platform filters', category: 'Page', url: 'products.html' },
     { title: 'Free Web Tools', subtitle: '8 browser-based utilities — zero upload', category: 'Page', url: 'free-tools.html' },
@@ -167,15 +168,35 @@
 
     let selectedIdx = 0;
 
+    function getSearchIndex() {
+      if (!STUDIO_DATA) return DEFAULT_SEARCH_INDEX;
+      const basePages = DEFAULT_SEARCH_INDEX.filter(i => i.category === 'Page');
+      const prods = (STUDIO_DATA.products || []).map(p => ({
+        title: `${p.name} ${p.version}`,
+        subtitle: p.description,
+        category: 'Product',
+        url: `products.html#${p.id}`
+      }));
+      const tools = (STUDIO_DATA.freeTools || []).map(t => ({
+        title: t.name,
+        subtitle: t.description,
+        category: 'Tool',
+        url: `free-tools.html#${t.id}`,
+        tool: t.id
+      }));
+      return [...basePages, ...prods, ...tools];
+    }
+
     function renderResults(query) {
+      const idxList = getSearchIndex();
       const q = (query || '').trim().toLowerCase();
       const matches = q
-        ? SEARCH_INDEX.filter((item) =>
+        ? idxList.filter((item) =>
             item.title.toLowerCase().includes(q) ||
             item.subtitle.toLowerCase().includes(q) ||
             item.category.toLowerCase().includes(q)
           )
-        : SEARCH_INDEX.slice(0, 7);
+        : idxList.slice(0, 7);
 
       selectedIdx = 0;
       listContainer.innerHTML = '';
@@ -475,10 +496,116 @@
     if (firstInput) firstInput.focus();
   }
 
+  /* -------------------- Dynamic Data Renderer -------------------- */
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  async function loadStudioData() {
+    if (STUDIO_DATA) return STUDIO_DATA;
+    try {
+      const res = await fetch(`data/studio-data.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (res.ok) {
+        STUDIO_DATA = await res.json();
+      }
+    } catch {}
+    return STUDIO_DATA;
+  }
+
+  function renderDynamicSections(pageFile) {
+    if (!STUDIO_DATA) return;
+
+    if (pageFile === 'products.html' && Array.isArray(STUDIO_DATA.products)) {
+      const grid = document.querySelector('section[aria-label="Product catalog"]');
+      if (grid) {
+        grid.innerHTML = STUDIO_DATA.products.map((p) => {
+          const plats = Array.isArray(p.platforms) ? p.platforms : ['web'];
+          const platBadges = plats.map((pl) => {
+            const label = pl.charAt(0).toUpperCase() + pl.slice(1);
+            const iconName = pl === 'android' ? 'smartphone' : pl === 'desktop' ? 'monitor' : 'globe';
+            return `<span class="inline-flex items-center gap-1.5"><i data-lucide="${iconName}" class="w-3.5 h-3.5"></i><span class="font-label text-label-sm">${escapeHtml(label)}</span></span>`;
+          }).join('');
+          const dlHref = p.downloadUrl || 'downloads.html';
+          const isExt = /^https?:\/\//i.test(dlHref);
+          return `
+            <article data-platforms="${escapeHtml(plats.join(' '))}" class="product-card h-full bg-surface border border-border rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-lg">
+                <header class="flex items-start justify-between gap-gutter-md">
+                  <div class="flex items-start gap-gutter-md">
+                    <div class="w-11 h-11 rounded-DEFAULT bg-surface-elevated border border-border flex items-center justify-center shrink-0 text-on-surface">
+                      <i data-lucide="${escapeHtml(p.icon || 'box')}" class="w-5 h-5"></i>
+                    </div>
+                    <div class="flex flex-col gap-gutter-xs">
+                      <div class="flex items-center gap-gutter-sm flex-wrap">
+                        <h2 class="font-title text-title-md text-on-surface">${escapeHtml(p.name)}</h2>
+                        <span class="font-mono text-mono-xs px-1.5 py-0.5 rounded-sm bg-badge-surface text-badge-text border border-badge-border">${escapeHtml(p.version)}</span>
+                      </div>
+                      <p class="font-body text-body-sm text-on-surface-secondary">${escapeHtml(p.description)}</p>
+                    </div>
+                  </div>
+                </header>
+              </div>
+              <footer class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-md border-t border-border-subtle">
+                <div class="flex items-center gap-gutter-md text-on-surface-secondary">${platBadges}</div>
+                <a href="${escapeHtml(dlHref)}" ${isExt ? 'target="_blank" rel="noopener noreferrer"' : ''} class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-DEFAULT bg-primary hover:bg-accent text-on-primary transition-colors duration-state-change ease-state-change">
+                  <span class="font-label text-label-sm">Download</span>
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                </a>
+              </footer>
+            </article>
+          `;
+        }).join('');
+      }
+    }
+
+    if (pageFile === 'downloads.html' && Array.isArray(STUDIO_DATA.downloads)) {
+      const list = document.querySelector('section[aria-label="Available software releases"]');
+      if (list) {
+        list.innerHTML = STUDIO_DATA.downloads.map((d) => {
+          const fileHref = d.fileUrl || '#';
+          const launchHref = d.launchUrl || fileHref;
+          const isFileExt = /^https?:\/\//i.test(fileHref) || fileHref.startsWith('uploads/');
+          const isLaunchExt = /^https?:\/\//i.test(launchHref) || launchHref.startsWith('uploads/');
+          return `
+            <article data-app-id="${escapeHtml(d.id)}" data-state="${escapeHtml(d.state || 'idle')}" class="app-row bg-surface border border-border rounded-md p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
+              <div class="flex items-center gap-gutter-md">
+                <div class="w-11 h-11 rounded-DEFAULT bg-accent-tint border border-accent-border flex items-center justify-center shrink-0 text-accent-hover">
+                  <i data-lucide="${escapeHtml(d.icon || 'package')}" class="w-5 h-5"></i>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <div class="flex flex-wrap items-center gap-gutter-sm">
+                    <h2 class="font-title text-title-md text-on-surface">${escapeHtml(d.name)}</h2>
+                    <span class="font-mono text-mono-xs px-1.5 py-0.5 rounded-sm bg-badge-surface text-badge-text border border-badge-border">${escapeHtml(d.version)}</span>
+                  </div>
+                  ${d.notes ? `<p class="font-body text-body-sm text-on-surface-secondary">${escapeHtml(d.notes)}</p>` : ''}
+                </div>
+              </div>
+              <div class="app-controls flex flex-wrap items-center gap-gutter-sm shrink-0">
+                <a href="${escapeHtml(fileHref)}" ${isFileExt ? 'target="_blank" rel="noopener noreferrer"' : ''} class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-primary hover:bg-accent text-on-primary transition-colors">
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  <span class="font-label text-label-md">Download</span>
+                </a>
+                <a href="${escapeHtml(launchHref)}" ${isLaunchExt ? 'target="_blank" rel="noopener noreferrer"' : ''} class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-surface-elevated border border-border hover:bg-surface text-on-surface transition-colors">
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                  <span class="font-label text-label-md">Launch App</span>
+                </a>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+    }
+  }
+
   /* -------------------- Page-Specific Interactive Hooks -------------------- */
   function initPageHooks() {
     applySavedTheme();
     bindThemeButtons();
+    renderDynamicSections(getPageFile(window.location.href));
     upgradeSearchModal();
 
     // Hook tool cards on free-tools.html & index.html
@@ -671,7 +798,8 @@
   });
 
   // Boot on initial page load
-  const boot = () => {
+  const boot = async () => {
+    await loadStudioData();
     updateSidebarActive(getPageFile(window.location.href));
     initPageHooks();
     if (window.lucide) lucide.createIcons();

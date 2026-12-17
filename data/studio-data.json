@@ -1,0 +1,110 @@
+{
+  "studio": {
+    "name": "HankStudio",
+    "tagline": "Independent Software Studio",
+    "heroTitle": "Software built for speed, clarity, and everyday utility.",
+    "heroSubtitle": "Practical desktop apps, mobile companions, and privacy-first browser tools crafted by Hank.",
+    "email": "contact@hankstudio.dev",
+    "githubUrl": "https://github.com/HankStuidocom",
+    "youtubeUrl": "",
+    "discordUrl": ""
+  },
+  "products": [
+    {
+      "id": "grocerymom",
+      "name": "GroceryMom",
+      "version": "v2.5",
+      "description": "Smart grocery and budget management app.",
+      "platforms": ["android", "web"],
+      "icon": "shopping-cart",
+      "downloadUrl": "https://github.com/HankStuidocom/GroceryMom",
+      "launchUrl": "downloads.html",
+      "status": "Active"
+    },
+    {
+      "id": "attendease",
+      "name": "AttendEase",
+      "version": "v8.5",
+      "description": "Student attendance tracker and safe bunk calculator with cloud sync.",
+      "platforms": ["android", "web"],
+      "icon": "calendar-check",
+      "downloadUrl": "https://github.com/HankStuidocom/AttendEase-v8.5",
+      "launchUrl": "downloads.html",
+      "status": "Active"
+    },
+    {
+      "id": "velxora",
+      "name": "Velxora PDF Editor",
+      "version": "v1.2",
+      "description": "Fast, open-source PDF editor built for local document workflows.",
+      "platforms": ["desktop", "web"],
+      "icon": "file-text",
+      "downloadUrl": "https://github.com/HankStuidocom/VELXORA-Open-PDF-Editor",
+      "launchUrl": "downloads.html",
+      "status": "Active"
+    },
+    {
+      "id": "form-review",
+      "name": "Form Review Tool",
+      "version": "v1.0",
+      "description": "Clean form inspection and validation utility for web builders.",
+      "platforms": ["web"],
+      "icon": "clipboard-check",
+      "downloadUrl": "downloads.html",
+      "launchUrl": "downloads.html",
+      "status": "Active"
+    }
+  ],
+  "downloads": [
+    {
+      "id": "velxora",
+      "name": "Velxora PDF Editor",
+      "version": "v1.2",
+      "state": "update",
+      "icon": "file-text",
+      "fileUrl": "https://github.com/HankStuidocom/VELXORA-Open-PDF-Editor",
+      "launchUrl": "https://github.com/HankStuidocom/VELXORA-Open-PDF-Editor",
+      "notes": "Open-source PDF editing & local export"
+    },
+    {
+      "id": "grocerymom",
+      "name": "GroceryMom",
+      "version": "v2.5",
+      "state": "installed",
+      "icon": "shopping-cart",
+      "fileUrl": "https://github.com/HankStuidocom/GroceryMom",
+      "launchUrl": "https://github.com/HankStuidocom/GroceryMom",
+      "notes": "Household grocery & budget tracker"
+    },
+    {
+      "id": "attendease",
+      "name": "AttendEase",
+      "version": "v8.5",
+      "state": "installed",
+      "icon": "calendar-check",
+      "fileUrl": "https://github.com/HankStuidocom/AttendEase-v8.5",
+      "launchUrl": "https://github.com/HankStuidocom/AttendEase-v8.5",
+      "notes": "React + Capacitor attendance app"
+    },
+    {
+      "id": "form-review",
+      "name": "Form Review Tool",
+      "version": "v1.0",
+      "state": "idle",
+      "icon": "clipboard-check",
+      "fileUrl": "downloads.html",
+      "launchUrl": "downloads.html",
+      "notes": "Form inspection & validation utility"
+    }
+  ],
+  "freeTools": [
+    { "id": "pdf-merge", "name": "PDF Merge", "description": "Combine multiple PDFs locally.", "category": "PDF", "icon": "files" },
+    { "id": "image-compressor", "name": "Image Compressor", "description": "Shrink PNG, JPEG & WebP files in browser.", "category": "Image", "icon": "minimize-2" },
+    { "id": "text-counter", "name": "Text Counter", "description": "Count characters, lines, and words.", "category": "Text", "icon": "type" },
+    { "id": "calculator", "name": "Calculator", "description": "Fast expression evaluator.", "category": "Utility", "icon": "calculator" },
+    { "id": "image-converter", "name": "Image Converter", "description": "Convert between WebP, JPEG, and PNG.", "category": "Image", "icon": "image" },
+    { "id": "json-formatter", "name": "JSON Formatter", "description": "Format, minify, and validate JSON.", "category": "Developer", "icon": "braces" },
+    { "id": "pdf-to-jpg", "name": "PDF to JPG", "description": "Export PDF pages to images.", "category": "PDF", "icon": "file-image" },
+    { "id": "word-counter", "name": "Word Counter", "description": "Live word & reading-time estimator.", "category": "Text", "icon": "align-left" }
+  ]
+}
