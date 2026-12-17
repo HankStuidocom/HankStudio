@@ -133,6 +133,9 @@
     navLinks.forEach((link) => {
       const target = getPageFile(link.getAttribute('href'));
       const active = target === pageFile;
+      if (!active) {
+        link.classList.remove('bg-accent-tint', 'border-accent-border');
+      }
       link.classList.toggle('bg-surface-elevated', active);
       link.classList.toggle('text-on-surface', active);
       link.classList.toggle('border', active);
@@ -140,6 +143,12 @@
       link.classList.toggle('text-on-surface-secondary', !active);
       link.classList.toggle('hover:text-on-surface', !active);
       link.classList.toggle('hover:bg-surface-elevated', !active);
+      const iconEl = link.querySelector('svg, i[data-lucide]');
+      if (iconEl) {
+        iconEl.classList.toggle('text-accent', active);
+        iconEl.classList.toggle('text-accent-hover', false);
+        iconEl.classList.toggle('text-on-surface-secondary', !active);
+      }
       if (active) {
         link.setAttribute('aria-current', 'page');
       } else {
@@ -479,14 +488,10 @@
       });
     } else {
       titleEl.textContent = 'PDF Tools — Powered by Velxora';
-      descEl.textContent = 'Need full PDF editing, merging, or page export?';
+      descEl.textContent = '';
       bodyEl.innerHTML = `
-        <p class="text-body-md text-on-surface-secondary mb-4">
-          HankStudio's dedicated open-source PDF suite <strong>Velxora Open PDF Editor</strong> handles local PDF editing, page merging, and exports with zero cloud uploads.
-        </p>
-        <div class="flex flex-wrap gap-3">
-          <a href="https://github.com/HankStuidocom/VELXORA-Open-PDF-Editor" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-DEFAULT bg-primary hover:bg-accent text-on-primary text-label-md">Open Velxora on GitHub</a>
-          <a href="downloads.html" class="px-4 py-2 rounded-DEFAULT bg-surface-elevated border border-border text-on-surface text-label-md">View Downloads</a>
+        <div class="flex justify-start">
+          <a href="https://github.com/HankStuidocom/VELXORA-Open-PDF-Editor" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-DEFAULT bg-primary hover:bg-accent text-on-primary text-label-md">Open Website</a>
         </div>
       `;
     }
