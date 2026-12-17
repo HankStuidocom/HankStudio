@@ -70,7 +70,7 @@
       "id": "grocerymom",
       "name": "GroceryMom",
       "version": "v2.5",
-      "sizeMb": "7.98 MB",
+      "sizeMb": "8.0 MB",
       "logoUrl": "",
       "description": "Smart grocery and budget management app.",
       "platforms": [
@@ -78,7 +78,9 @@
         "web"
       ],
       "icon": "shopping-cart",
-      "downloadUrl": "https://www.mediafire.com/file/n1c9ps7iwrpmaaq/GroceryMom-v2.6.apk/file",
+      "downloadUrl": "downloads.html",
+      "storageKey": "",
+      "fileName": "",
       "launchUrl": "downloads.html",
       "status": "Active"
     },
