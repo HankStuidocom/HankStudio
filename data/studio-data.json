@@ -34,14 +34,35 @@
     "bio1": "Having completed a B.Com (General) and currently pursuing an MBA, I combine structured business thinking with focused software engineering to build tools that solve real workflows without unnecessary complexity.",
     "bio2": "Every HankStudio release—from GroceryMom and AttendEase to Velxora PDF Editor and our browser utilities—is held to strict software quality standards: lightweight installers, clean architecture, responsive performance, and dependable offline-first privacy.",
     "principles": [
-      { "title": "Lightweight by Design", "description": "Zero bloat, fast startup times, and clean interfaces focused on what matters." },
-      { "title": "Privacy & Local Control", "description": "Your files and data stay on your device whenever possible—no forced cloud lock-in." },
-      { "title": "Consistent Craft", "description": "Thoughtful typography, keyboard-friendly workflows, and dependable releases." }
+      {
+        "title": "Lightweight by Design",
+        "description": "Zero bloat, fast startup times, and clean interfaces focused on what matters."
+      },
+      {
+        "title": "Privacy & Local Control",
+        "description": "Your files and data stay on your device whenever possible—no forced cloud lock-in."
+      },
+      {
+        "title": "Consistent Craft",
+        "description": "Thoughtful typography, keyboard-friendly workflows, and dependable releases."
+      }
     ],
     "stats": [
-      { "value": "4", "title": "Core Software Products", "subtitle": "Across Android, Windows, and Web" },
-      { "value": "8+", "title": "Web Tools & Utilities", "subtitle": "Zero sign-up, instant browser execution" },
-      { "value": "2026", "title": "Active Release Cycle", "subtitle": "Regular updates driven by user feedback" }
+      {
+        "value": "4",
+        "title": "Core Software Products",
+        "subtitle": "Across Android, Windows, and Web"
+      },
+      {
+        "value": "8+",
+        "title": "Web Tools & Utilities",
+        "subtitle": "Zero sign-up, instant browser execution"
+      },
+      {
+        "value": "2026",
+        "title": "Active Release Cycle",
+        "subtitle": "Regular updates driven by user feedback"
+      }
     ]
   },
   "products": [
@@ -52,7 +73,10 @@
       "sizeMb": "14.2 MB",
       "logoUrl": "",
       "description": "Smart grocery and budget management app.",
-      "platforms": ["android", "web"],
+      "platforms": [
+        "android",
+        "web"
+      ],
       "icon": "shopping-cart",
       "downloadUrl": "https://github.com/HankStuidocom/GroceryMom",
       "launchUrl": "downloads.html",
@@ -65,7 +89,10 @@
       "sizeMb": "11.8 MB",
       "logoUrl": "",
       "description": "Student attendance tracker and safe bunk calculator with cloud sync.",
-      "platforms": ["android", "web"],
+      "platforms": [
+        "android",
+        "web"
+      ],
       "icon": "calendar-check",
       "downloadUrl": "https://github.com/HankStuidocom/AttendEase-v8.5",
       "launchUrl": "downloads.html",
@@ -78,7 +105,10 @@
       "sizeMb": "18.5 MB",
       "logoUrl": "",
       "description": "Fast, open-source PDF editor built for local document workflows.",
-      "platforms": ["desktop", "web"],
+      "platforms": [
+        "desktop",
+        "web"
+      ],
       "icon": "file-text",
       "downloadUrl": "https://github.com/HankStuidocom/VELXORA-Open-PDF-Editor",
       "launchUrl": "downloads.html",
@@ -91,7 +121,9 @@
       "sizeMb": "2.4 MB",
       "logoUrl": "",
       "description": "Clean form inspection and validation utility for web builders.",
-      "platforms": ["web"],
+      "platforms": [
+        "web"
+      ],
       "icon": "clipboard-check",
       "downloadUrl": "downloads.html",
       "launchUrl": "downloads.html",
@@ -141,13 +173,15 @@
     }
   ],
   "freeTools": [
-    { "id": "pdf-merge", "name": "PDF Merge", "description": "Combine multiple PDFs locally.", "category": "PDF", "icon": "files", "logoUrl": "", "sizeMb": "", "url": "" },
-    { "id": "image-compressor", "name": "Image Compressor", "description": "Shrink PNG, JPEG & WebP files in browser.", "category": "Image", "icon": "minimize-2", "logoUrl": "", "sizeMb": "", "url": "" },
-    { "id": "text-counter", "name": "Text Counter", "description": "Count characters, lines, and words.", "category": "Text", "icon": "type", "logoUrl": "", "sizeMb": "", "url": "" },
-    { "id": "calculator", "name": "Calculator", "description": "Fast expression evaluator.", "category": "Utility", "icon": "calculator", "logoUrl": "", "sizeMb": "", "url": "" },
-    { "id": "image-converter", "name": "Image Converter", "description": "Convert between WebP, JPEG, and PNG.", "category": "Image", "icon": "image", "logoUrl": "", "sizeMb": "", "url": "" },
-    { "id": "json-formatter", "name": "JSON Formatter", "description": "Format, minify, and validate JSON.", "category": "Developer", "icon": "braces", "logoUrl": "", "sizeMb": "", "url": "" },
-    { "id": "pdf-to-jpg", "name": "PDF to JPG", "description": "Export PDF pages to images.", "category": "PDF", "icon": "file-image", "logoUrl": "", "sizeMb": "", "url": "" },
-    { "id": "word-counter", "name": "Word Counter", "description": "Live word & reading-time estimator.", "category": "Text", "icon": "align-left", "logoUrl": "", "sizeMb": "", "url": "" }
+    {
+      "id": "pdf-merge",
+      "name": "PDF Merge",
+      "description": "Combine multiple PDFs locally.",
+      "category": "PDF",
+      "icon": "files",
+      "logoUrl": "",
+      "sizeMb": "",
+      "url": ""
+    }
   ]
 }
