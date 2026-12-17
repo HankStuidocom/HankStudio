@@ -577,6 +577,18 @@
     'attendance': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/>'
   };
 
+  function triggerStreamDownload(url, fallbackName) {
+    const link = document.createElement('a');
+    link.href = url;
+    link.style.display = 'none';
+    if (url.startsWith('uploads/')) {
+      link.download = url.split('/').pop() || fallbackName || 'download';
+    }
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
   function renderLogoHtml(logoUrl, iconName, boxClass = 'w-11 h-11', iconClass = 'w-5 h-5') {
     if (logoUrl && (logoUrl.startsWith('http') || logoUrl.startsWith('data:') || logoUrl.startsWith('uploads/') || logoUrl.startsWith('images/'))) {
       return `<img src="${escapeHtml(logoUrl)}" alt="" class="${boxClass} rounded-DEFAULT object-cover border border-border shrink-0 bg-surface-elevated" />`;
@@ -740,28 +752,16 @@
           `;
         }).join('');
         grid.querySelectorAll('.hs-prod-dl-btn').forEach((btn) => {
-          btn.addEventListener('click', async (e) => {
+          btn.addEventListener('click', (e) => {
             e.preventDefault();
             const prod = STUDIO_DATA.products.find((x) => x.id === btn.dataset.dlProdId);
             if (!prod) return;
             recordDownload(prod);
             const url = prod.downloadUrl || '';
-            const isDirectFile = url.startsWith('uploads/') || /\.(apk|zip|exe|msi|dmg|pdf)$/i.test(url.split('?')[0]);
-            if (url.startsWith('uploads/') || (isDirectFile && !/mediafire\.com|mega\.nz/i.test(url))) {
-              try {
-                const res = await fetch(url);
-                if (res.ok) {
-                  const blob = await res.blob();
-                  const a = document.createElement('a');
-                  a.href = URL.createObjectURL(blob);
-                  a.download = url.split('/').pop() || `${prod.name}.bin`;
-                  document.body.appendChild(a);
-                  a.click();
-                  a.remove();
-                  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-                  return;
-                }
-              } catch {}
+            const isWorkerUrl = /\.workers\.dev\/download\//i.test(url) || /\/download\/[a-z0-9_-]+$/i.test(url);
+            if (isWorkerUrl || url.startsWith('uploads/')) {
+              triggerStreamDownload(url, prod.fileName || prod.name);
+              return;
             }
             navigateTo('downloads.html', true);
           });
@@ -834,7 +834,7 @@
           }).join('');
 
           list.querySelectorAll('[data-dl-launch]').forEach((btn) => {
-            btn.addEventListener('click', async () => {
+            btn.addEventListener('click', () => {
               const id = btn.dataset.dlLaunch;
               const fileUrl = btn.dataset.dlFile;
               const apps = getDownloadedApps();
@@ -843,36 +843,21 @@
                 showToast(`No file uploaded yet for ${app?.name || 'this app'}`, 'warn');
                 return;
               }
-              if (/mediafire\.com|mega\.nz/i.test(fileUrl)) {
-                showToast(`MediaFire/Mega page links cannot download inside HankStudio. Upload the file directly in HankStudio Developer.`, 'warn');
+              const isWorkerUrl = /\.workers\.dev\/download\//i.test(fileUrl) || /\/download\/[a-z0-9_-]+$/i.test(fileUrl);
+              if (isWorkerUrl || fileUrl.startsWith('uploads/')) {
+                triggerStreamDownload(fileUrl, app?.fileName || app?.name);
+                showToast(`Downloading ${app?.name || 'file'} to your device`, 'success');
                 return;
               }
-              const isSameOrigin = fileUrl.startsWith('uploads/') || fileUrl.startsWith(window.location.origin);
-              const isDirectExt = /\.(apk|zip|exe|msi|dmg|pdf)$/i.test(fileUrl.split('?')[0]);
-              if (isSameOrigin || isDirectExt) {
-                try {
-                  const res = await fetch(fileUrl);
-                  if (res.ok) {
-                    const blob = await res.blob();
-                    const a = document.createElement('a');
-                    a.href = URL.createObjectURL(blob);
-                    a.download = fileUrl.split('/').pop() || `${app?.name || 'app'}.bin`;
-                    document.body.appendChild(a);
-                    a.click();
-                    a.remove();
-                    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-                    showToast(`Downloading ${app?.name || 'file'} to your device`, 'success');
-                    return;
-                  }
-                } catch {}
-              }
-              // Direct attachment download inside same page via hidden iframe (no page redirect)
-              const iframe = document.createElement('iframe');
-              iframe.style.display = 'none';
-              iframe.src = fileUrl;
-              document.body.appendChild(iframe);
-              setTimeout(() => iframe.remove(), 15000);
-              showToast(`Starting download for ${app?.name || 'file'} on this page`, 'info');
+              // MediaFire / external fallback
+              const a = document.createElement('a');
+              a.href = fileUrl;
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              showToast(`Opening fallback download for ${app?.name || 'app'}`, 'info');
             });
           });
 
