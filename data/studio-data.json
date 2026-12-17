@@ -15,6 +15,12 @@
     "secondaryBtn": "Try Web Tools",
     "featuredHeading": "Our Featured Products",
     "webToolsHeading": "Web Tools",
+    "toolsIllustration": "images/image_1.png",
+    "promoTitle": "Build Smarter with HankStudio",
+    "promoText": "Innovative software & useful tools for everyone.",
+    "promoBtn": "Explore Now",
+    "newsletterTitle": "Stay Updated",
+    "newsletterSubtitle": "Get updates on new releases, features and more.",
     "customBlocks": []
   },
   "about": {

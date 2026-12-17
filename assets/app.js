@@ -516,6 +516,44 @@
     return STUDIO_DATA;
   }
 
+  const DL_STORAGE_KEY = 'hs_downloaded_apps';
+
+  function getDownloadedApps() {
+    try {
+      const raw = localStorage.getItem(DL_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {}
+    return [];
+  }
+
+  function saveDownloadedApps(list) {
+    localStorage.setItem(DL_STORAGE_KEY, JSON.stringify(list));
+  }
+
+  function recordDownload(product) {
+    if (!product) return;
+    const list = getDownloadedApps();
+    const idx = list.findIndex((a) => a.id === product.id || a.name === product.name);
+    const entry = {
+      id: product.id,
+      name: product.name,
+      installedVersion: product.version,
+      sizeMb: product.sizeMb || '',
+      logoUrl: product.logoUrl || '',
+      icon: product.icon || 'package',
+      downloadUrl: product.downloadUrl || '',
+      launchUrl: product.launchUrl || product.downloadUrl || '',
+      downloadedAt: new Date().toISOString()
+    };
+    if (idx >= 0) list[idx] = entry;
+    else list.unshift(entry);
+    saveDownloadedApps(list);
+    showToast(`${product.name} (${product.version}) added to Downloads`, 'success');
+  }
+
   function renderLogoHtml(logoUrl, iconName, boxClass = 'w-11 h-11', iconClass = 'w-5 h-5') {
     if (logoUrl && (logoUrl.startsWith('http') || logoUrl.startsWith('data:') || logoUrl.startsWith('uploads/') || logoUrl.startsWith('images/'))) {
       return `<img src="${escapeHtml(logoUrl)}" alt="" class="${boxClass} rounded-DEFAULT object-cover border border-border shrink-0 bg-surface-elevated" />`;
@@ -547,6 +585,31 @@
       if (featHeading && h.featuredHeading) featHeading.textContent = h.featuredHeading;
       const toolsHeading = document.getElementById('free-tools-heading');
       if (toolsHeading && h.webToolsHeading) toolsHeading.textContent = h.webToolsHeading;
+      const toolsImg = document.querySelector('#free-tools img');
+      if (toolsImg && h.toolsIllustration) toolsImg.src = h.toolsIllustration;
+
+      // Sidebar Promo Card
+      const promoCard = document.querySelector('#app-sidebar a[href="products.html"][data-component-id="button-primary"]')?.closest('div.bg-surface');
+      if (promoCard && (h.promoTitle || h.promoText || h.promoBtn)) {
+        const pt = promoCard.querySelector('h2, h3, .font-title');
+        if (pt && h.promoTitle) pt.textContent = h.promoTitle;
+        const pp = promoCard.querySelector('p');
+        if (pp && h.promoText) pp.textContent = h.promoText;
+        const pb = promoCard.querySelector('a span');
+        if (pb && h.promoBtn) pb.textContent = h.promoBtn;
+      }
+
+      // Newsletter section
+      const nlForm = document.getElementById('newsletter-form');
+      if (nlForm && (h.newsletterTitle || h.newsletterSubtitle)) {
+        const nlSec = nlForm.closest('section');
+        if (nlSec) {
+          const nt = nlSec.querySelector('h2, h3, .font-title, .font-headline');
+          if (nt && h.newsletterTitle) nt.textContent = h.newsletterTitle;
+          const ns = nlSec.querySelector('p');
+          if (ns && h.newsletterSubtitle) ns.textContent = h.newsletterSubtitle;
+        }
+      }
 
       // Render Featured Products on Home
       const featGrid = document.querySelector('#products .grid');
@@ -643,7 +706,7 @@
               </div>
               <footer class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-md border-t border-border-subtle">
                 <div class="flex items-center gap-gutter-md text-on-surface-secondary">${platBadges}</div>
-                <a href="${escapeHtml(dlHref)}" ${isExt ? 'target="_blank" rel="noopener noreferrer"' : ''} class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-DEFAULT bg-primary hover:bg-accent text-on-primary transition-colors duration-state-change ease-state-change">
+                <a href="${escapeHtml(dlHref)}" ${isExt ? 'target="_blank" rel="noopener noreferrer"' : ''} data-dl-prod-id="${escapeHtml(p.id)}" class="hs-prod-dl-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-DEFAULT bg-primary hover:bg-accent text-on-primary transition-colors duration-state-change ease-state-change">
                   <span class="font-label text-label-sm">Download</span>
                   <i data-lucide="download" class="w-3.5 h-3.5"></i>
                 </a>
@@ -651,44 +714,115 @@
             </article>
           `;
         }).join('');
+        grid.querySelectorAll('.hs-prod-dl-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const prod = STUDIO_DATA.products.find((x) => x.id === btn.dataset.dlProdId);
+            if (prod) recordDownload(prod);
+          });
+        });
       }
     }
 
-    if (pageFile === 'downloads.html' && Array.isArray(STUDIO_DATA.downloads)) {
+    if (pageFile === 'downloads.html') {
       const list = document.querySelector('section[aria-label="Available software releases"]');
       if (list) {
-        list.innerHTML = STUDIO_DATA.downloads.map((d) => {
-          const fileHref = d.fileUrl || '#';
-          const launchHref = d.launchUrl || fileHref;
-          const isFileExt = /^https?:\/\//i.test(fileHref) || fileHref.startsWith('uploads/');
-          const isLaunchExt = /^https?:\/\//i.test(launchHref) || launchHref.startsWith('uploads/');
-          return `
-            <article data-app-id="${escapeHtml(d.id)}" data-state="${escapeHtml(d.state || 'idle')}" class="app-row bg-surface border border-border rounded-md p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
-              <div class="flex items-center gap-gutter-md">
-                <div class="w-11 h-11 rounded-DEFAULT bg-accent-tint border border-accent-border flex items-center justify-center shrink-0 text-accent-hover">
-                  <i data-lucide="${escapeHtml(d.icon || 'package')}" class="w-5 h-5"></i>
+        const renderUserDownloads = () => {
+          const installed = getDownloadedApps();
+          if (installed.length === 0) {
+            list.innerHTML = `
+              <div class="bg-surface border border-border rounded-md p-8 text-center flex flex-col items-center gap-3">
+                <div class="w-12 h-12 rounded-full bg-surface-elevated border border-border flex items-center justify-center text-on-surface-secondary">
+                  <i data-lucide="download" class="w-5 h-5"></i>
                 </div>
-                <div class="flex flex-col gap-0.5">
-                  <div class="flex flex-wrap items-center gap-gutter-sm">
-                    <h2 class="font-title text-title-md text-on-surface">${escapeHtml(d.name)}</h2>
-                    <span class="font-mono text-mono-xs px-1.5 py-0.5 rounded-sm bg-badge-surface text-badge-text border border-badge-border">${escapeHtml(d.version)}</span>
+                <h2 class="font-title text-title-md text-on-surface">No downloaded software yet</h2>
+                <p class="font-body text-body-sm text-on-surface-secondary max-w-md">
+                  When you download an app from Products, it appears here so you can check for updates, launch, or delete it.
+                </p>
+                <a href="products.html" class="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded-DEFAULT bg-primary hover:bg-accent text-on-primary font-label text-label-md transition-colors">
+                  <span>Browse Products</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+              </div>
+            `;
+            if (window.lucide) lucide.createIcons();
+            return;
+          }
+
+          list.innerHTML = installed.map((app) => {
+            const latest = (STUDIO_DATA.products || []).find((p) => p.id === app.id || p.name === app.name);
+            const hasUpdate = Boolean(latest && latest.version && latest.version !== app.installedVersion);
+            const launchHref = (latest?.launchUrl && latest.launchUrl !== 'downloads.html')
+              ? latest.launchUrl
+              : (latest?.downloadUrl && latest.downloadUrl !== 'downloads.html' ? latest.downloadUrl : (app.launchUrl || app.downloadUrl || '#'));
+            const isLaunchExt = /^https?:\/\//i.test(launchHref) || launchHref.startsWith('uploads/');
+
+            return `
+              <article data-app-id="${escapeHtml(app.id)}" class="app-row bg-surface border border-border rounded-md p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
+                <div class="flex items-center gap-gutter-md">
+                  ${renderLogoHtml(latest?.logoUrl || app.logoUrl, latest?.icon || app.icon || 'package', 'w-11 h-11', 'w-5 h-5')}
+                  <div class="flex flex-col gap-0.5">
+                    <div class="flex flex-wrap items-center gap-gutter-sm">
+                      <h2 class="font-title text-title-md text-on-surface">${escapeHtml(latest?.name || app.name)}</h2>
+                      <span class="font-mono text-mono-xs px-1.5 py-0.5 rounded-sm bg-badge-surface text-badge-text border border-badge-border">${escapeHtml(app.installedVersion)}</span>
+                      ${app.sizeMb ? `<span class="font-mono text-mono-xs px-1.5 py-0.5 rounded-sm bg-surface-elevated text-on-surface-secondary border border-border">${escapeHtml(app.sizeMb)}</span>` : ''}
+                      ${hasUpdate ? `<span class="font-mono text-mono-xs px-1.5 py-0.5 rounded-sm bg-accent-tint text-accent-hover border border-accent-border">Update: ${escapeHtml(latest.version)}</span>` : ''}
+                    </div>
+                    <p class="font-body text-body-sm text-on-surface-secondary">${hasUpdate ? `New version ${escapeHtml(latest.version)} is available.` : 'Installed &amp; up to date.'}</p>
                   </div>
-                  ${d.notes ? `<p class="font-body text-body-sm text-on-surface-secondary">${escapeHtml(d.notes)}</p>` : ''}
                 </div>
-              </div>
-              <div class="app-controls flex flex-wrap items-center gap-gutter-sm shrink-0">
-                <a href="${escapeHtml(fileHref)}" ${isFileExt ? 'target="_blank" rel="noopener noreferrer"' : ''} class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-primary hover:bg-accent text-on-primary transition-colors">
-                  <i data-lucide="download" class="w-4 h-4"></i>
-                  <span class="font-label text-label-md">Download</span>
-                </a>
-                <a href="${escapeHtml(launchHref)}" ${isLaunchExt ? 'target="_blank" rel="noopener noreferrer"' : ''} class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-surface-elevated border border-border hover:bg-surface text-on-surface transition-colors">
-                  <i data-lucide="external-link" class="w-4 h-4"></i>
-                  <span class="font-label text-label-md">Launch App</span>
-                </a>
-              </div>
-            </article>
-          `;
-        }).join('');
+                <div class="app-controls flex flex-wrap items-center gap-gutter-sm shrink-0">
+                  ${hasUpdate ? `
+                    <button type="button" data-dl-update="${escapeHtml(app.id)}" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-primary hover:bg-accent text-on-primary transition-colors">
+                      <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                      <span class="font-label text-label-md">Update</span>
+                    </button>
+                  ` : ''}
+                  <a href="${escapeHtml(launchHref)}" ${isLaunchExt ? 'target="_blank" rel="noopener noreferrer"' : ''} data-dl-launch="${escapeHtml(app.id)}" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-surface-elevated border border-border hover:bg-surface text-on-surface transition-colors">
+                    <i data-lucide="external-link" class="w-4 h-4"></i>
+                    <span class="font-label text-label-md">Launch App</span>
+                  </a>
+                  <button type="button" data-dl-delete="${escapeHtml(app.id)}" aria-label="Delete ${escapeHtml(app.name)}" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-surface-elevated border border-border hover:bg-red-950/30 text-on-surface-secondary hover:text-red-400 transition-colors">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <span class="font-label text-label-md">Delete</span>
+                  </button>
+                </div>
+              </article>
+            `;
+          }).join('');
+
+          list.querySelectorAll('[data-dl-update]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const id = btn.dataset.dlUpdate;
+              const apps = getDownloadedApps();
+              const idx = apps.findIndex((a) => a.id === id);
+              const latest = (STUDIO_DATA.products || []).find((p) => p.id === id);
+              if (idx >= 0 && latest) {
+                apps[idx].installedVersion = latest.version;
+                apps[idx].sizeMb = latest.sizeMb || apps[idx].sizeMb;
+                apps[idx].logoUrl = latest.logoUrl || apps[idx].logoUrl;
+                apps[idx].downloadUrl = latest.downloadUrl || apps[idx].downloadUrl;
+                saveDownloadedApps(apps);
+                showToast(`Updated ${apps[idx].name} to ${latest.version}`, 'success');
+                renderUserDownloads();
+              }
+            });
+          });
+
+          list.querySelectorAll('[data-dl-delete]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const id = btn.dataset.dlDelete;
+              const apps = getDownloadedApps();
+              const removed = apps.find((a) => a.id === id);
+              saveDownloadedApps(apps.filter((a) => a.id !== id));
+              showToast(`Deleted ${removed?.name || 'app'} from Downloads`, 'info');
+              renderUserDownloads();
+            });
+          });
+
+          if (window.lucide) lucide.createIcons();
+        };
+
+        renderUserDownloads();
       }
     }
 
