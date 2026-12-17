@@ -1,0 +1,100 @@
+/* HankStudio Smooth Workflow Styles */
+#hs-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0%;
+  background: linear-gradient(90deg, #6D28D9, #8B5CF6, #A78BFA);
+  z-index: 9999;
+  opacity: 0;
+  transition: width 180ms cubic-bezier(0.2, 0, 0, 1), opacity 200ms ease;
+  pointer-events: none;
+}
+
+main {
+  transition: opacity 160ms cubic-bezier(0.2, 0, 0, 1), transform 160ms cubic-bezier(0.2, 0, 0, 1);
+  will-change: opacity, transform;
+}
+
+main.hs-transition-out {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+main.hs-transition-in {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+/* Smooth custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #09090B;
+}
+::-webkit-scrollbar-thumb {
+  background: #292930;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3B2D66;
+}
+
+/* Toast container */
+#hs-toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9998;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.hs-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #1B1B20;
+  border: 1px solid #292930;
+  color: #F4F4F5;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+  transform: translateY(10px);
+  opacity: 0;
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), opacity 180ms ease;
+}
+
+.hs-toast.hs-show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.hs-toast-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #8B5CF6;
+  flex-shrink: 0;
+}
+
+.hs-toast-dot.success {
+  background: #4ADE80;
+}
+
+.hs-toast-dot.warn {
+  background: #FBBF24;
+}
+
+/* Light mode subtle override when user clicks Light toggle */
+html:not(.dark) body {
+  background-color: #F4F4F5;
+  color: #09090B;
+}

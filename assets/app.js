@@ -1,0 +1,685 @@
+/**
+ * HankStudio — Smooth Client-Side Workflow & Interactive Workbench
+ */
+(() => {
+  if (window.__hankStudioLoaded) return;
+  window.__hankStudioLoaded = true;
+
+  const PAGE_CACHE = new Map();
+  let isNavigating = false;
+
+  const SEARCH_INDEX = [
+    { title: 'Home', subtitle: 'Overview, featured apps & free tools', category: 'Page', url: 'index.html' },
+    { title: 'Products', subtitle: 'Software catalog & platform filters', category: 'Page', url: 'products.html' },
+    { title: 'Free Web Tools', subtitle: '8 browser-based utilities — zero upload', category: 'Page', url: 'free-tools.html' },
+    { title: 'Downloads', subtitle: 'Installers, releases & checksums', category: 'Page', url: 'downloads.html' },
+    { title: 'About HankStudio', subtitle: 'Story, principles & studio overview', category: 'Page', url: 'about.html' },
+    { title: 'Contact', subtitle: 'Send a message or support request', category: 'Page', url: 'contact.html' },
+    { title: 'GroceryMom v2.5', subtitle: 'Household grocery budgets & offline lists', category: 'Product', url: 'products.html#grocerymom' },
+    { title: 'AttendEase v8.5', subtitle: 'Student attendance & safe bunk tracker', category: 'Product', url: 'products.html#attendease' },
+    { title: 'Velxora PDF Editor v1.2', subtitle: 'Fast, open-source PDF editor', category: 'Product', url: 'products.html#velxora' },
+    { title: 'Form Review Tool', subtitle: 'Clean form inspection & validation utility', category: 'Product', url: 'products.html#form-review' },
+    { title: 'Text & Word Counter', subtitle: 'Live words, characters & reading time', category: 'Tool', url: 'free-tools.html#word-counter', tool: 'word-counter' },
+    { title: 'JSON Formatter & Validator', subtitle: 'Format, minify & validate JSON', category: 'Tool', url: 'free-tools.html#json-formatter', tool: 'json-formatter' },
+    { title: 'Quick Calculator', subtitle: 'Fast keyboard-friendly expression math', category: 'Tool', url: 'free-tools.html#calculator', tool: 'calculator' },
+    { title: 'Image Compressor', subtitle: 'Compress PNG/JPEG/WebP in your browser', category: 'Tool', url: 'free-tools.html#image-compressor', tool: 'image-compressor' },
+    { title: 'Image Converter', subtitle: 'Convert between PNG, JPEG & WebP locally', category: 'Tool', url: 'free-tools.html#image-converter', tool: 'image-converter' },
+    { title: 'PDF Merge & PDF to JPG', subtitle: 'Open Velxora PDF Editor or Downloads', category: 'Tool', url: 'free-tools.html#pdf-merge', tool: 'pdf-merge' }
+  ];
+
+  /* -------------------- Utilities -------------------- */
+  function getPageFile(urlStr) {
+    try {
+      const u = new URL(urlStr, window.location.href);
+      const seg = u.pathname.split('/').pop() || 'index.html';
+      return seg === '' ? 'index.html' : seg;
+    } catch {
+      return 'index.html';
+    }
+  }
+
+  function ensureProgressBar() {
+    let bar = document.getElementById('hs-progress-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'hs-progress-bar';
+      document.body.appendChild(bar);
+    }
+    return bar;
+  }
+
+  function startProgress() {
+    const bar = ensureProgressBar();
+    bar.style.opacity = '1';
+    bar.style.width = '35%';
+    requestAnimationFrame(() => {
+      bar.style.width = '78%';
+    });
+  }
+
+  function finishProgress() {
+    const bar = ensureProgressBar();
+    bar.style.width = '100%';
+    setTimeout(() => {
+      bar.style.opacity = '0';
+      setTimeout(() => { bar.style.width = '0%'; }, 200);
+    }, 140);
+  }
+
+  function showToast(message, type = 'info') {
+    let container = document.getElementById('hs-toast-container');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'hs-toast-container';
+      container.setAttribute('aria-live', 'polite');
+      document.body.appendChild(container);
+    }
+    const toast = document.createElement('div');
+    toast.className = 'hs-toast';
+    const dot = document.createElement('span');
+    dot.className = `hs-toast-dot ${type}`;
+    const text = document.createElement('span');
+    text.textContent = message;
+    toast.appendChild(dot);
+    toast.appendChild(text);
+    container.appendChild(toast);
+
+    requestAnimationFrame(() => toast.classList.add('hs-show'));
+    setTimeout(() => {
+      toast.classList.remove('hs-show');
+      setTimeout(() => toast.remove(), 220);
+    }, 2800);
+  }
+
+  /* -------------------- Theme Persistence -------------------- */
+  function applySavedTheme() {
+    const saved = localStorage.getItem('hs-theme') || 'dark';
+    const isDark = saved === 'dark';
+    document.documentElement.classList.toggle('dark', isDark);
+
+    const darkBtn = document.getElementById('theme-dark-btn');
+    const lightBtn = document.getElementById('theme-light-btn');
+    if (darkBtn && lightBtn) {
+      darkBtn.setAttribute('aria-pressed', String(isDark));
+      lightBtn.setAttribute('aria-pressed', String(!isDark));
+    }
+  }
+
+  function bindThemeButtons() {
+    const darkBtn = document.getElementById('theme-dark-btn');
+    const lightBtn = document.getElementById('theme-light-btn');
+    if (darkBtn && !darkBtn.dataset.hsBound) {
+      darkBtn.dataset.hsBound = '1';
+      darkBtn.addEventListener('click', () => {
+        localStorage.setItem('hs-theme', 'dark');
+        applySavedTheme();
+        showToast('Dark theme enabled', 'info');
+      });
+    }
+    if (lightBtn && !lightBtn.dataset.hsBound) {
+      lightBtn.dataset.hsBound = '1';
+      lightBtn.addEventListener('click', () => {
+        localStorage.setItem('hs-theme', 'light');
+        applySavedTheme();
+        showToast('Light mode preview enabled', 'info');
+      });
+    }
+  }
+
+  /* -------------------- Sidebar Active Sync -------------------- */
+  function updateSidebarActive(pageFile) {
+    const navLinks = document.querySelectorAll('#app-sidebar nav a[href]');
+    navLinks.forEach((link) => {
+      const target = getPageFile(link.getAttribute('href'));
+      const active = target === pageFile;
+      link.classList.toggle('bg-surface-elevated', active);
+      link.classList.toggle('text-on-surface', active);
+      link.classList.toggle('border', active);
+      link.classList.toggle('border-border', active);
+      link.classList.toggle('text-on-surface-secondary', !active);
+      link.classList.toggle('hover:text-on-surface', !active);
+      link.classList.toggle('hover:bg-surface-elevated', !active);
+      if (active) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  }
+
+  function closeMobileDrawer() {
+    const sidebar = document.getElementById('app-sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    if (sidebar && backdrop) {
+      sidebar.classList.add('-translate-x-full');
+      backdrop.classList.add('hidden');
+    }
+  }
+
+  /* -------------------- Enhanced Ctrl+K Search -------------------- */
+  function upgradeSearchModal() {
+    const modal = document.getElementById('search-modal');
+    const input = document.getElementById('modal-search-input');
+    if (!modal || !input) return;
+
+    const listContainer = modal.querySelector('.p-gutter-sm');
+    if (!listContainer) return;
+
+    let selectedIdx = 0;
+
+    function renderResults(query) {
+      const q = (query || '').trim().toLowerCase();
+      const matches = q
+        ? SEARCH_INDEX.filter((item) =>
+            item.title.toLowerCase().includes(q) ||
+            item.subtitle.toLowerCase().includes(q) ||
+            item.category.toLowerCase().includes(q)
+          )
+        : SEARCH_INDEX.slice(0, 7);
+
+      selectedIdx = 0;
+      listContainer.innerHTML = '';
+
+      if (matches.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'px-gutter-md py-gutter-lg text-center text-body-sm text-on-surface-secondary';
+        empty.textContent = `No results for "${query}"`;
+        listContainer.appendChild(empty);
+        return;
+      }
+
+      matches.slice(0, 8).forEach((item, idx) => {
+        const a = document.createElement('a');
+        a.href = item.url;
+        a.className = `search-item flex items-center justify-between px-gutter-md py-gutter-sm rounded-DEFAULT hover:bg-surface-elevated text-on-surface transition-colors ${idx === 0 ? 'bg-surface-elevated' : ''}`;
+        a.innerHTML = `
+          <div class="flex flex-col">
+            <span class="font-label text-label-md text-on-surface">${item.title}</span>
+            <span class="font-body text-label-sm text-on-surface-muted">${item.subtitle}</span>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-secondary px-2 py-0.5 rounded-sm bg-canvas border border-border">${item.category}</span>
+        `;
+        a.addEventListener('click', (e) => {
+          modal.classList.add('hidden');
+          if (item.tool) {
+            e.preventDefault();
+            openToolWorkbench(item.tool);
+          }
+        });
+        listContainer.appendChild(a);
+      });
+    }
+
+    if (!input.dataset.hsBound) {
+      input.dataset.hsBound = '1';
+      input.addEventListener('input', () => renderResults(input.value));
+      input.addEventListener('keydown', (e) => {
+        const items = Array.from(listContainer.querySelectorAll('.search-item'));
+        if (!items.length) return;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          selectedIdx = (selectedIdx + 1) % items.length;
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          selectedIdx = (selectedIdx - 1 + items.length) % items.length;
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          items[selectedIdx]?.click();
+          return;
+        } else {
+          return;
+        }
+        items.forEach((el, i) => el.classList.toggle('bg-surface-elevated', i === selectedIdx));
+        items[selectedIdx]?.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
+    renderResults('');
+  }
+
+  /* -------------------- Interactive Free Tools Workbench -------------------- */
+  function ensureWorkbenchModal() {
+    let modal = document.getElementById('hs-tool-modal');
+    if (modal) return modal;
+
+    modal = document.createElement('div');
+    modal.id = 'hs-tool-modal';
+    modal.className = 'fixed inset-0 z-50 bg-canvas/80 backdrop-blur-sm flex items-center justify-center p-4 hidden';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.innerHTML = `
+      <div class="w-full max-w-2xl bg-surface border border-border rounded-lg overflow-hidden shadow-2xl">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-border bg-surface-elevated">
+          <div>
+            <h3 id="hs-tool-title" class="font-headline text-title-md text-on-surface">Tool</h3>
+            <p id="hs-tool-desc" class="font-body text-body-sm text-on-surface-secondary">Client-side utility</p>
+          </div>
+          <button id="hs-tool-close" type="button" class="px-2.5 py-1 rounded-DEFAULT bg-canvas border border-border text-label-sm text-on-surface-secondary hover:text-on-surface">Esc</button>
+        </div>
+        <div id="hs-tool-body" class="p-5 max-h-[75vh] overflow-y-auto"></div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.add('hidden');
+    });
+    modal.querySelector('#hs-tool-close').addEventListener('click', () => {
+      modal.classList.add('hidden');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        modal.classList.add('hidden');
+      }
+    });
+
+    return modal;
+  }
+
+  function openToolWorkbench(toolId) {
+    const modal = ensureWorkbenchModal();
+    const titleEl = modal.querySelector('#hs-tool-title');
+    const descEl = modal.querySelector('#hs-tool-desc');
+    const bodyEl = modal.querySelector('#hs-tool-body');
+
+    if (toolId === 'word-counter' || toolId === 'text-counter') {
+      titleEl.textContent = 'Text & Word Counter';
+      descEl.textContent = 'Count words, characters, sentences, lines, and estimated reading time in real time.';
+      bodyEl.innerHTML = `
+        <textarea id="hs-wc-input" rows="7" placeholder="Paste or type your text here..." class="w-full bg-canvas border border-border rounded-DEFAULT p-3 text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-accent focus:outline-none"></textarea>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+          <div class="bg-canvas border border-border rounded-DEFAULT p-3"><div class="text-label-sm text-on-surface-secondary">Words</div><div id="hs-wc-words" class="text-headline-md font-bold text-on-surface mt-1">0</div></div>
+          <div class="bg-canvas border border-border rounded-DEFAULT p-3"><div class="text-label-sm text-on-surface-secondary">Characters</div><div id="hs-wc-chars" class="text-headline-md font-bold text-on-surface mt-1">0</div></div>
+          <div class="bg-canvas border border-border rounded-DEFAULT p-3"><div class="text-label-sm text-on-surface-secondary">Sentences</div><div id="hs-wc-sentences" class="text-headline-md font-bold text-on-surface mt-1">0</div></div>
+          <div class="bg-canvas border border-border rounded-DEFAULT p-3"><div class="text-label-sm text-on-surface-secondary">Read Time</div><div id="hs-wc-read" class="text-headline-md font-bold text-accent-hover mt-1">0s</div></div>
+        </div>
+        <div class="flex justify-end gap-2 mt-4">
+          <button id="hs-wc-clear" type="button" class="px-3 py-1.5 rounded-DEFAULT bg-canvas border border-border text-label-md text-on-surface-secondary hover:text-on-surface">Clear</button>
+          <button id="hs-wc-copy" type="button" class="px-4 py-1.5 rounded-DEFAULT bg-primary hover:bg-accent text-on-primary text-label-md">Copy Text</button>
+        </div>
+      `;
+      const ta = bodyEl.querySelector('#hs-wc-input');
+      const update = () => {
+        const v = ta.value;
+        const words = v.trim() ? v.trim().split(/\s+/).length : 0;
+        const chars = v.length;
+        const sentences = v.trim() ? (v.match(/[.!?]+(\s|$)/g) || []).length || 1 : 0;
+        const sec = Math.ceil((words / 200) * 60);
+        bodyEl.querySelector('#hs-wc-words').textContent = words;
+        bodyEl.querySelector('#hs-wc-chars').textContent = chars;
+        bodyEl.querySelector('#hs-wc-sentences').textContent = sentences;
+        bodyEl.querySelector('#hs-wc-read').textContent = sec >= 60 ? `${Math.ceil(sec / 60)}m` : `${sec}s`;
+      };
+      ta.addEventListener('input', update);
+      bodyEl.querySelector('#hs-wc-clear').addEventListener('click', () => { ta.value = ''; update(); });
+      bodyEl.querySelector('#hs-wc-copy').addEventListener('click', () => {
+        navigator.clipboard?.writeText(ta.value);
+        showToast('Copied text to clipboard', 'success');
+      });
+    } else if (toolId === 'json-formatter') {
+      titleEl.textContent = 'JSON Formatter & Validator';
+      descEl.textContent = 'Format, minify, and validate JSON locally in your browser.';
+      bodyEl.innerHTML = `
+        <textarea id="hs-json-input" rows="8" placeholder='{"studio": "HankStudio", "fast": true}' class="w-full font-mono text-body-sm bg-canvas border border-border rounded-DEFAULT p-3 text-on-surface placeholder:text-on-surface-muted focus:border-accent focus:outline-none"></textarea>
+        <div id="hs-json-status" class="mt-2 text-label-sm text-on-surface-secondary">Ready</div>
+        <div class="flex flex-wrap justify-end gap-2 mt-4">
+          <button id="hs-json-minify" type="button" class="px-3 py-1.5 rounded-DEFAULT bg-canvas border border-border text-label-md text-on-surface-secondary hover:text-on-surface">Minify</button>
+          <button id="hs-json-format" type="button" class="px-4 py-1.5 rounded-DEFAULT bg-primary hover:bg-accent text-on-primary text-label-md">Format JSON</button>
+          <button id="hs-json-copy" type="button" class="px-3 py-1.5 rounded-DEFAULT bg-surface-elevated border border-border text-label-md text-on-surface">Copy</button>
+        </div>
+      `;
+      const ta = bodyEl.querySelector('#hs-json-input');
+      const status = bodyEl.querySelector('#hs-json-status');
+      const run = (pretty) => {
+        try {
+          const parsed = JSON.parse(ta.value);
+          ta.value = pretty ? JSON.stringify(parsed, null, 2) : JSON.stringify(parsed);
+          status.textContent = 'Valid JSON';
+          status.className = 'mt-2 text-label-sm text-badge-text';
+        } catch (err) {
+          status.textContent = `Invalid JSON: ${err.message}`;
+          status.className = 'mt-2 text-label-sm text-red-400';
+        }
+      };
+      bodyEl.querySelector('#hs-json-format').addEventListener('click', () => run(true));
+      bodyEl.querySelector('#hs-json-minify').addEventListener('click', () => run(false));
+      bodyEl.querySelector('#hs-json-copy').addEventListener('click', () => {
+        navigator.clipboard?.writeText(ta.value);
+        showToast('JSON copied to clipboard', 'success');
+      });
+    } else if (toolId === 'calculator') {
+      titleEl.textContent = 'Quick Calculator';
+      descEl.textContent = 'Fast arithmetic evaluator with instant keyboard support.';
+      bodyEl.innerHTML = `
+        <div class="bg-canvas border border-border rounded-DEFAULT p-4 mb-4">
+          <input id="hs-calc-input" type="text" placeholder="e.g. (125 * 4) + 18%" class="w-full bg-transparent text-right font-mono text-headline-md text-on-surface focus:outline-none" />
+          <div id="hs-calc-result" class="text-right font-mono text-body-md text-accent-hover mt-1">0</div>
+        </div>
+        <div class="grid grid-cols-4 gap-2">
+          ${['7','8','9','/','4','5','6','*','1','2','3','-','0','.','C','+'].map(k =>
+            `<button type="button" data-key="${k}" class="hs-calc-btn py-2.5 rounded-DEFAULT bg-canvas border border-border hover:bg-surface-elevated font-mono text-title-sm text-on-surface">${k}</button>`
+          ).join('')}
+        </div>
+      `;
+      const inp = bodyEl.querySelector('#hs-calc-input');
+      const res = bodyEl.querySelector('#hs-calc-result');
+      const evaluate = () => {
+        const expr = inp.value.replace(/[^0-9+\-*/().%\s]/g, '').replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+        if (!expr.trim()) { res.textContent = '0'; return; }
+        try {
+          const val = Function(`"use strict"; return (${expr})`)();
+          res.textContent = Number.isFinite(val) ? String(Math.round(val * 1e10) / 1e10) : 'Error';
+        } catch {
+          res.textContent = '…';
+        }
+      };
+      inp.addEventListener('input', evaluate);
+      bodyEl.querySelectorAll('.hs-calc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.key;
+          if (k === 'C') inp.value = '';
+          else inp.value += k;
+          evaluate();
+          inp.focus();
+        });
+      });
+    } else if (toolId === 'image-compressor' || toolId === 'image-converter') {
+      const isConv = toolId === 'image-converter';
+      titleEl.textContent = isConv ? 'Image Converter' : 'Image Compressor';
+      descEl.textContent = '100% private client-side processing via HTML5 Canvas. Nothing leaves your device.';
+      bodyEl.innerHTML = `
+        <div class="flex flex-col gap-4">
+          <input id="hs-img-file" type="file" accept="image/*" class="block w-full text-body-sm text-on-surface-secondary file:mr-4 file:py-2 file:px-4 file:rounded-DEFAULT file:border file:border-border file:bg-canvas file:text-on-surface hover:file:bg-surface-elevated" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="flex flex-col gap-1 text-label-sm text-on-surface-secondary">
+              Output Format
+              <select id="hs-img-format" class="bg-canvas border border-border rounded-DEFAULT px-3 py-2 text-body-sm text-on-surface">
+                <option value="image/webp">WebP (Smallest)</option>
+                <option value="image/jpeg">JPEG</option>
+                <option value="image/png">PNG (Lossless)</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1 text-label-sm text-on-surface-secondary">
+              Quality: <span id="hs-img-qval" class="text-on-surface font-mono">80%</span>
+              <input id="hs-img-quality" type="range" min="10" max="100" value="80" class="accent-violet-500 mt-2" />
+            </label>
+          </div>
+          <div id="hs-img-info" class="text-body-sm text-on-surface-secondary bg-canvas border border-border rounded-DEFAULT p-3 hidden"></div>
+          <div class="flex justify-end">
+            <a id="hs-img-download" class="hidden px-4 py-2 rounded-DEFAULT bg-primary hover:bg-accent text-on-primary text-label-md cursor-pointer">Download Processed Image</a>
+          </div>
+        </div>
+      `;
+      const fileInp = bodyEl.querySelector('#hs-img-file');
+      const fmtSel = bodyEl.querySelector('#hs-img-format');
+      const qualInp = bodyEl.querySelector('#hs-img-quality');
+      const qVal = bodyEl.querySelector('#hs-img-qval');
+      const infoEl = bodyEl.querySelector('#hs-img-info');
+      const dlLink = bodyEl.querySelector('#hs-img-download');
+      let currentFile = null;
+
+      const processImage = () => {
+        if (!currentFile) return;
+        const img = new Image();
+        const url = URL.createObjectURL(currentFile);
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width;
+          canvas.height = img.height;
+          canvas.getContext('2d').drawImage(img, 0, 0);
+          const mime = fmtSel.value;
+          const q = Number(qualInp.value) / 100;
+          canvas.toBlob((blob) => {
+            URL.revokeObjectURL(url);
+            if (!blob) return;
+            const ext = mime.split('/')[1];
+            const outUrl = URL.createObjectURL(blob);
+            dlLink.href = outUrl;
+            dlLink.download = currentFile.name.replace(/\.[^.]+$/, '') + '.' + ext;
+            dlLink.classList.remove('hidden');
+            const origKB = (currentFile.size / 1024).toFixed(1);
+            const newKB = (blob.size / 1024).toFixed(1);
+            const saved = Math.max(0, Math.round((1 - blob.size / currentFile.size) * 100));
+            infoEl.classList.remove('hidden');
+            infoEl.textContent = `Dimensions: ${img.width}×${img.height}px • Original: ${origKB} KB → Output: ${newKB} KB (${saved}% smaller)`;
+          }, mime, q);
+        };
+        img.src = url;
+      };
+
+      qualInp.addEventListener('input', () => {
+        qVal.textContent = `${qualInp.value}%`;
+        processImage();
+      });
+      fmtSel.addEventListener('change', processImage);
+      fileInp.addEventListener('change', () => {
+        currentFile = fileInp.files[0];
+        processImage();
+      });
+    } else {
+      titleEl.textContent = 'PDF Tools — Powered by Velxora';
+      descEl.textContent = 'Need full PDF editing, merging, or page export?';
+      bodyEl.innerHTML = `
+        <p class="text-body-md text-on-surface-secondary mb-4">
+          HankStudio's dedicated open-source PDF suite <strong>Velxora Open PDF Editor</strong> handles local PDF editing, page merging, and exports with zero cloud uploads.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a href="https://github.com/HankStuidocom/VELXORA-Open-PDF-Editor" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-DEFAULT bg-primary hover:bg-accent text-on-primary text-label-md">Open Velxora on GitHub</a>
+          <a href="downloads.html" class="px-4 py-2 rounded-DEFAULT bg-surface-elevated border border-border text-on-surface text-label-md">View Downloads</a>
+        </div>
+      `;
+    }
+
+    modal.classList.remove('hidden');
+    const firstInput = bodyEl.querySelector('textarea, input');
+    if (firstInput) firstInput.focus();
+  }
+
+  /* -------------------- Page-Specific Interactive Hooks -------------------- */
+  function initPageHooks() {
+    applySavedTheme();
+    bindThemeButtons();
+    upgradeSearchModal();
+
+    // Hook tool cards on free-tools.html & index.html
+    const toolHashes = ['pdf-merge', 'image-compressor', 'text-counter', 'calculator', 'image-converter', 'json-formatter', 'pdf-to-jpg', 'word-counter'];
+    document.querySelectorAll('a[href^="#"]').forEach((a) => {
+      const h = a.getAttribute('href').slice(1);
+      if (toolHashes.includes(h) && !a.dataset.hsToolBound) {
+        a.dataset.hsToolBound = '1';
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          openToolWorkbench(h);
+        });
+      } else if ((h === 'youtube' || h === 'discord') && !a.dataset.hsSocialBound) {
+        a.dataset.hsSocialBound = '1';
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          showToast(`HankStudio ${h.charAt(0).toUpperCase() + h.slice(1)} community link coming soon`, 'info');
+        });
+      }
+    });
+
+    // Newsletter form feedback + persistence
+    const newsletterForm = document.getElementById('newsletter-form');
+    if (newsletterForm && !newsletterForm.dataset.hsBound) {
+      newsletterForm.dataset.hsBound = '1';
+      newsletterForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('newsletter-email');
+        const label = document.getElementById('subscribe-label');
+        if (email && email.value.trim()) {
+          if (label) label.textContent = 'Subscribed ✓';
+          showToast(`Subscribed ${email.value.trim()} to HankStudio updates`, 'success');
+          email.value = '';
+        }
+      });
+    }
+
+    // Contact form feedback
+    const contactForm = document.getElementById('contact-form');
+    if (contactForm && !contactForm.dataset.hsBound) {
+      contactForm.dataset.hsBound = '1';
+      contactForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const status = document.getElementById('contact-status');
+        if (status) {
+          status.textContent = 'Message sent! Thank you for reaching out to HankStudio.';
+          status.classList.remove('hidden');
+        }
+        showToast('Message sent successfully', 'success');
+        contactForm.reset();
+      });
+    }
+  }
+
+  /* -------------------- SPA Navigation Engine -------------------- */
+  async function fetchPage(url) {
+    const key = getPageFile(url);
+    if (PAGE_CACHE.has(key)) return PAGE_CACHE.get(key);
+    const res = await fetch(url, { credentials: 'same-origin' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const html = await res.text();
+    PAGE_CACHE.set(key, html);
+    return html;
+  }
+
+  function runPageScripts(doc) {
+    const scripts = Array.from(doc.querySelectorAll('body script'));
+    scripts.forEach((s) => {
+      if (s.src) return;
+      const code = s.textContent || '';
+      // Skip the generic DOMContentLoaded wrapper that duplicates sidebar/search listeners
+      if (code.includes('DOMContentLoaded') && !code.includes('platform-dropdown-btn') && !code.includes('category-dropdown-btn') && !code.includes('principle-panel-modal')) {
+        return;
+      }
+      try {
+        // Run page-specific inline logic safely in an isolated scope
+        const wrapped = code.replace(/document\.addEventListener\(['"]DOMContentLoaded['"],\s*\(\)\s*=>\s*\{/, '(() => {').replace(/\}\);\s*$/, '})();');
+        new Function(wrapped)();
+      } catch (err) {
+        console.debug('HankStudio page script note:', err);
+      }
+    });
+  }
+
+  async function navigateTo(url, pushState = true) {
+    if (isNavigating) return;
+    const targetUrl = new URL(url, window.location.href);
+    const targetFile = getPageFile(targetUrl.href);
+    const currentFile = getPageFile(window.location.href);
+
+    if (targetFile === currentFile && !targetUrl.hash) {
+      closeMobileDrawer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    isNavigating = true;
+    startProgress();
+    closeMobileDrawer();
+
+    const currentMain = document.querySelector('main');
+    if (currentMain) currentMain.classList.add('hs-transition-out');
+
+    try {
+      const html = await fetchPage(targetUrl.href);
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+      const nextMain = doc.querySelector('main');
+
+      if (!nextMain || !currentMain) {
+        window.location.href = targetUrl.href;
+        return;
+      }
+
+      // Wait briefly for fade-out
+      await new Promise((r) => setTimeout(r, 110));
+
+      currentMain.replaceWith(nextMain);
+      nextMain.classList.add('hs-transition-in');
+      document.title = doc.title || document.title;
+
+      // Sync any page-specific modals outside <main> (e.g. about.html)
+      document.querySelectorAll('[data-hs-dynamic-modal]').forEach((el) => el.remove());
+      doc.querySelectorAll('#principle-panel-modal, #contact-panel-modal').forEach((m) => {
+        m.setAttribute('data-hs-dynamic-modal', '1');
+        document.body.appendChild(m);
+      });
+
+      if (pushState) {
+        history.pushState({ url: targetUrl.href }, '', targetUrl.href);
+      }
+
+      updateSidebarActive(targetFile);
+      runPageScripts(doc);
+      initPageHooks();
+      if (window.lucide) lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        nextMain.classList.remove('hs-transition-in');
+      });
+
+      if (targetUrl.hash) {
+        const hashTarget = document.getElementById(targetUrl.hash.slice(1));
+        if (hashTarget) hashTarget.scrollIntoView({ behavior: 'smooth' });
+        else window.scrollTo({ top: 0, behavior: 'instant' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+    } catch {
+      window.location.href = targetUrl.href;
+    } finally {
+      finishProgress();
+      isNavigating = false;
+    }
+  }
+
+  /* -------------------- Global Event Delegation -------------------- */
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href]');
+    if (!link) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || link.target === '_blank') return;
+
+    const href = link.getAttribute('href');
+    if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
+
+    const dest = new URL(href, window.location.href);
+    if (dest.origin !== window.location.origin) return;
+    if (!dest.pathname.endsWith('.html') && !dest.pathname.endsWith('/')) return;
+
+    e.preventDefault();
+    navigateTo(dest.href, true);
+  });
+
+  // Prefetch on hover for instant feel
+  document.addEventListener('pointerenter', (e) => {
+    const link = e.target.closest?.('a[href]');
+    if (!link) return;
+    const href = link.getAttribute('href');
+    if (!href || href.startsWith('#')) return;
+    try {
+      const dest = new URL(href, window.location.href);
+      if (dest.origin === window.location.origin && dest.pathname.endsWith('.html')) {
+        fetchPage(dest.href).catch(() => {});
+      }
+    } catch {}
+  }, true);
+
+  window.addEventListener('popstate', () => {
+    navigateTo(window.location.href, false);
+  });
+
+  // Boot on initial page load
+  const boot = () => {
+    updateSidebarActive(getPageFile(window.location.href));
+    initPageHooks();
+    if (window.lucide) lucide.createIcons();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
