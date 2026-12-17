@@ -512,6 +512,19 @@
 
   async function loadStudioData() {
     if (STUDIO_DATA) return STUDIO_DATA;
+    const isLocal = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+    if (!isLocal) {
+      try {
+        const apiRes = await fetch(
+          `https://api.github.com/repos/HankStuidocom/HankStudio/contents/data/studio-data.json?ref=main&t=${Date.now()}`,
+          { headers: { Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' }
+        );
+        if (apiRes.ok) {
+          STUDIO_DATA = await apiRes.json();
+          return STUDIO_DATA;
+        }
+      } catch {}
+    }
     try {
       const res = await fetch(`data/studio-data.json?t=${Date.now()}`, { cache: 'no-store' });
       if (res.ok) {
