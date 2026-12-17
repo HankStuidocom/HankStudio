@@ -572,9 +572,17 @@
     showToast(`${product.name} (${product.version}) added to Downloads`, 'success');
   }
 
+  const CUSTOM_ICON_SVGS = {
+    'cricket-bat': '<path d="M19 3l2 2-3.5 3.5-2-2L19 3z"/><path d="M15.5 6.5l2 2-8.5 8.5a2 2 0 0 1-2.83 0l-1.17-1.17a2 2 0 0 1 0-2.83L15.5 6.5z"/><circle cx="18" cy="18" r="2.5"/>',
+    'attendance': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/>'
+  };
+
   function renderLogoHtml(logoUrl, iconName, boxClass = 'w-11 h-11', iconClass = 'w-5 h-5') {
     if (logoUrl && (logoUrl.startsWith('http') || logoUrl.startsWith('data:') || logoUrl.startsWith('uploads/') || logoUrl.startsWith('images/'))) {
       return `<img src="${escapeHtml(logoUrl)}" alt="" class="${boxClass} rounded-DEFAULT object-cover border border-border shrink-0 bg-surface-elevated" />`;
+    }
+    if (CUSTOM_ICON_SVGS[iconName]) {
+      return `<div class="${boxClass} rounded-DEFAULT bg-surface-elevated border border-border flex items-center justify-center shrink-0 text-on-surface"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${iconClass}" aria-hidden="true">${CUSTOM_ICON_SVGS[iconName]}</svg></div>`;
     }
     return `<div class="${boxClass} rounded-DEFAULT bg-surface-elevated border border-border flex items-center justify-center shrink-0 text-on-surface"><i data-lucide="${escapeHtml(iconName || 'box')}" class="${iconClass}"></i></div>`;
   }
