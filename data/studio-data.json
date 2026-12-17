@@ -9,6 +9,17 @@
     "youtubeUrl": "",
     "discordUrl": ""
   },
+  "about": {
+    "heading": "About HankStudio",
+    "founderName": "Santhosh Kumar K",
+    "founderInitials": "SK",
+    "founderRole": "Founder & Independent Developer · HankStudio",
+    "badge1": "B.Com (General)",
+    "badge2": "Pursuing MBA",
+    "missionTitle": "Built for Reliability, Speed & Everyday Clarity",
+    "bio1": "Having completed a B.Com (General) and currently pursuing an MBA, I combine structured business thinking with focused software engineering to build tools that solve real workflows without unnecessary complexity.",
+    "bio2": "Every HankStudio release—from GroceryMom and AttendEase to Velxora PDF Editor and our browser utilities—is held to strict software quality standards: lightweight installers, clean architecture, responsive performance, and dependable offline-first privacy."
+  },
   "products": [
     {
       "id": "grocerymom",
@@ -98,13 +109,13 @@
     }
   ],
   "freeTools": [
-    { "id": "pdf-merge", "name": "PDF Merge", "description": "Combine multiple PDFs locally.", "category": "PDF", "icon": "files" },
-    { "id": "image-compressor", "name": "Image Compressor", "description": "Shrink PNG, JPEG & WebP files in browser.", "category": "Image", "icon": "minimize-2" },
-    { "id": "text-counter", "name": "Text Counter", "description": "Count characters, lines, and words.", "category": "Text", "icon": "type" },
-    { "id": "calculator", "name": "Calculator", "description": "Fast expression evaluator.", "category": "Utility", "icon": "calculator" },
-    { "id": "image-converter", "name": "Image Converter", "description": "Convert between WebP, JPEG, and PNG.", "category": "Image", "icon": "image" },
-    { "id": "json-formatter", "name": "JSON Formatter", "description": "Format, minify, and validate JSON.", "category": "Developer", "icon": "braces" },
-    { "id": "pdf-to-jpg", "name": "PDF to JPG", "description": "Export PDF pages to images.", "category": "PDF", "icon": "file-image" },
-    { "id": "word-counter", "name": "Word Counter", "description": "Live word & reading-time estimator.", "category": "Text", "icon": "align-left" }
+    { "id": "pdf-merge", "name": "PDF Merge", "description": "Combine multiple PDFs locally.", "category": "PDF", "icon": "files", "url": "" },
+    { "id": "image-compressor", "name": "Image Compressor", "description": "Shrink PNG, JPEG & WebP files in browser.", "category": "Image", "icon": "minimize-2", "url": "" },
+    { "id": "text-counter", "name": "Text Counter", "description": "Count characters, lines, and words.", "category": "Text", "icon": "type", "url": "" },
+    { "id": "calculator", "name": "Calculator", "description": "Fast expression evaluator.", "category": "Utility", "icon": "calculator", "url": "" },
+    { "id": "image-converter", "name": "Image Converter", "description": "Convert between WebP, JPEG, and PNG.", "category": "Image", "icon": "image", "url": "" },
+    { "id": "json-formatter", "name": "JSON Formatter", "description": "Format, minify, and validate JSON.", "category": "Developer", "icon": "braces", "url": "" },
+    { "id": "pdf-to-jpg", "name": "PDF to JPG", "description": "Export PDF pages to images.", "category": "PDF", "icon": "file-image", "url": "" },
+    { "id": "word-counter", "name": "Word Counter", "description": "Live word & reading-time estimator.", "category": "Text", "icon": "align-left", "url": "" }
   ]
 }

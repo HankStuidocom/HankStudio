@@ -12,7 +12,7 @@
   const DEFAULT_SEARCH_INDEX = [
     { title: 'Home', subtitle: 'Overview, featured apps & free tools', category: 'Page', url: 'index.html' },
     { title: 'Products', subtitle: 'Software catalog & platform filters', category: 'Page', url: 'products.html' },
-    { title: 'Free Web Tools', subtitle: '8 browser-based utilities — zero upload', category: 'Page', url: 'free-tools.html' },
+    { title: 'Web Tools', subtitle: 'Browser-based utilities & studio web apps', category: 'Page', url: 'free-tools.html' },
     { title: 'Downloads', subtitle: 'Installers, releases & checksums', category: 'Page', url: 'downloads.html' },
     { title: 'About HankStudio', subtitle: 'Story, principles & studio overview', category: 'Page', url: 'about.html' },
     { title: 'Contact', subtitle: 'Send a message or support request', category: 'Page', url: 'contact.html' },
@@ -597,6 +597,79 @@
             </article>
           `;
         }).join('');
+      }
+    }
+
+    // Web Tools on Main Page (index.html) & Web Tools Page (free-tools.html)
+    if (Array.isArray(STUDIO_DATA.freeTools)) {
+      if (pageFile === 'index.html') {
+        const homeToolsGrid = document.querySelector('#free-tools .lg\\:col-span-9');
+        if (homeToolsGrid) {
+          homeToolsGrid.innerHTML = STUDIO_DATA.freeTools.slice(0, 8).map((t) => {
+            const hasUrl = Boolean(t.url && /^https?:\/\//i.test(t.url));
+            const href = hasUrl ? t.url : `#${t.id}`;
+            return `
+              <a href="${escapeHtml(href)}" ${hasUrl ? 'target="_blank" rel="noopener noreferrer"' : ''} data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-border hover:bg-surface-elevated rounded-DEFAULT px-gutter-md py-gutter-md flex items-center justify-between gap-gutter-xs transition-colors duration-card-hover ease-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <span class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="w-8 h-8 rounded-DEFAULT bg-accent-tint border border-accent-border flex items-center justify-center text-accent-hover shrink-0">
+                    <i data-lucide="${escapeHtml(t.icon || 'wrench')}" class="w-4 h-4"></i>
+                  </span>
+                  <span class="font-label text-label-md text-on-surface truncate">${escapeHtml(t.name)}</span>
+                </span>
+                <i data-lucide="${hasUrl ? 'external-link' : 'chevron-right'}" class="w-4 h-4 text-on-surface-secondary shrink-0"></i>
+              </a>
+            `;
+          }).join('');
+        }
+      } else if (pageFile === 'free-tools.html') {
+        const toolsDir = document.querySelector('section[aria-label="Online tools directory"]');
+        if (toolsDir) {
+          toolsDir.innerHTML = STUDIO_DATA.freeTools.map((t) => {
+            const hasUrl = Boolean(t.url && /^https?:\/\//i.test(t.url));
+            const href = hasUrl ? t.url : `#${t.id}`;
+            return `
+              <a href="${escapeHtml(href)}" ${hasUrl ? 'target="_blank" rel="noopener noreferrer"' : ''} data-category="${escapeHtml((t.category || 'utility').toLowerCase())}" class="tool-card bg-surface border border-border hover:bg-surface-elevated rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-lg transition-colors duration-card-hover ease-card-hover">
+                <div class="flex items-start justify-between gap-gutter-md">
+                  <div class="w-10 h-10 rounded-DEFAULT bg-accent-tint border border-accent-border flex items-center justify-center text-accent-hover shrink-0">
+                    <i data-lucide="${escapeHtml(t.icon || 'wrench')}" class="w-5 h-5"></i>
+                  </div>
+                  <span class="font-mono text-mono-xs px-2 py-0.5 rounded-sm bg-surface-elevated border border-border text-on-surface-secondary">${escapeHtml(t.category || 'Web')}</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 class="font-title text-title-md text-on-surface">${escapeHtml(t.name)}</h2>
+                    <i data-lucide="${hasUrl ? 'external-link' : 'arrow-right'}" class="w-4 h-4 text-on-surface-secondary shrink-0"></i>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-secondary">${escapeHtml(t.description)}</p>
+                </div>
+              </a>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    // About Page (about.html)
+    if (pageFile === 'about.html' && STUDIO_DATA.about) {
+      const a = STUDIO_DATA.about;
+      const h1 = document.getElementById('about-heading');
+      if (h1 && a.heading) h1.textContent = a.heading;
+      const missionSection = document.querySelector('section[aria-label="Studio mission and principles"]');
+      if (missionSection) {
+        const initialsEl = missionSection.querySelector('.rounded-DEFAULT.bg-accent-tint');
+        if (initialsEl && a.founderInitials) initialsEl.textContent = a.founderInitials;
+        const nameEl = missionSection.querySelector('h2.font-title');
+        if (nameEl && a.founderName) nameEl.textContent = a.founderName;
+        const roleEl = nameEl?.nextElementSibling;
+        if (roleEl && a.founderRole) roleEl.textContent = a.founderRole;
+        const badges = missionSection.querySelectorAll('.font-mono.text-mono-xs');
+        if (badges[0] && a.badge1) badges[0].textContent = a.badge1;
+        if (badges[1] && a.badge2) badges[1].textContent = a.badge2;
+        const missionTitleEl = missionSection.querySelector('h3.font-title');
+        if (missionTitleEl && a.missionTitle) missionTitleEl.textContent = a.missionTitle;
+        const bioPs = missionSection.querySelectorAll('p.font-body.text-body-md');
+        if (bioPs[0] && a.bio1) bioPs[0].textContent = a.bio1;
+        if (bioPs[1] && a.bio2) bioPs[1].textContent = a.bio2;
       }
     }
   }
