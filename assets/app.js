@@ -746,7 +746,8 @@
             if (!prod) return;
             recordDownload(prod);
             const url = prod.downloadUrl || '';
-            if (url.startsWith('uploads/')) {
+            const isDirectFile = url.startsWith('uploads/') || /\.(apk|zip|exe|msi|dmg|pdf)$/i.test(url.split('?')[0]);
+            if (url.startsWith('uploads/') || (isDirectFile && !/mediafire\.com|mega\.nz/i.test(url))) {
               try {
                 const res = await fetch(url);
                 if (res.ok) {
@@ -796,10 +797,8 @@
           list.innerHTML = installed.map((app) => {
             const latest = (STUDIO_DATA.products || []).find((p) => p.id === app.id || p.name === app.name);
             const hasUpdate = Boolean(latest && latest.version && latest.version !== app.installedVersion);
-            const launchHref = (latest?.launchUrl && latest.launchUrl !== 'downloads.html')
-              ? latest.launchUrl
-              : (latest?.downloadUrl && latest.downloadUrl !== 'downloads.html' ? latest.downloadUrl : (app.launchUrl || app.downloadUrl || '#'));
-            const isLaunchExt = /^https?:\/\//i.test(launchHref) || launchHref.startsWith('uploads/');
+            const dlUrl = latest?.downloadUrl || app.downloadUrl || '';
+            const hasUploadedFile = dlUrl.startsWith('uploads/');
 
             return `
               <article data-app-id="${escapeHtml(app.id)}" class="app-row bg-surface border border-border rounded-md p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
@@ -822,10 +821,10 @@
                       <span class="font-label text-label-md">Update</span>
                     </button>
                   ` : ''}
-                  <a href="${escapeHtml(launchHref)}" ${isLaunchExt ? 'target="_blank" rel="noopener noreferrer"' : ''} data-dl-launch="${escapeHtml(app.id)}" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-surface-elevated border border-border hover:bg-surface text-on-surface transition-colors">
-                    <i data-lucide="external-link" class="w-4 h-4"></i>
-                    <span class="font-label text-label-md">Launch App</span>
-                  </a>
+                  <button type="button" data-dl-launch="${escapeHtml(app.id)}" data-dl-file="${escapeHtml(hasUploadedFile ? dlUrl : '')}" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-surface-elevated border border-border hover:bg-surface text-on-surface transition-colors">
+                    <i data-lucide="${hasUploadedFile ? 'download' : 'external-link'}" class="w-4 h-4"></i>
+                    <span class="font-label text-label-md">${hasUploadedFile ? 'Download File' : 'Launch App'}</span>
+                  </button>
                   <button type="button" data-dl-delete="${escapeHtml(app.id)}" aria-label="Delete ${escapeHtml(app.name)}" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-surface-elevated border border-border hover:bg-red-950/30 text-on-surface-secondary hover:text-red-400 transition-colors">
                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                     <span class="font-label text-label-md">Delete</span>
@@ -834,6 +833,33 @@
               </article>
             `;
           }).join('');
+
+          list.querySelectorAll('[data-dl-launch]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const id = btn.dataset.dlLaunch;
+              const fileUrl = btn.dataset.dlFile;
+              const apps = getDownloadedApps();
+              const app = apps.find((a) => a.id === id);
+              if (fileUrl) {
+                try {
+                  const res = await fetch(fileUrl);
+                  if (res.ok) {
+                    const blob = await res.blob();
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = fileUrl.split('/').pop() || `${app?.name || 'app'}.bin`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+                    showToast(`Downloading ${app?.name || 'file'} inside HankStudio`, 'success');
+                    return;
+                  }
+                } catch {}
+              }
+              showToast(`${app?.name || 'App'} (${app?.installedVersion || ''}) is ready inside HankStudio`, 'info');
+            });
+          });
 
           list.querySelectorAll('[data-dl-update]').forEach((btn) => {
             btn.addEventListener('click', () => {
