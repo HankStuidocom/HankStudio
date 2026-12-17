@@ -516,8 +516,101 @@
     return STUDIO_DATA;
   }
 
+  function renderLogoHtml(logoUrl, iconName, boxClass = 'w-11 h-11', iconClass = 'w-5 h-5') {
+    if (logoUrl && (logoUrl.startsWith('http') || logoUrl.startsWith('data:') || logoUrl.startsWith('uploads/') || logoUrl.startsWith('images/'))) {
+      return `<img src="${escapeHtml(logoUrl)}" alt="" class="${boxClass} rounded-DEFAULT object-cover border border-border shrink-0 bg-surface-elevated" />`;
+    }
+    return `<div class="${boxClass} rounded-DEFAULT bg-surface-elevated border border-border flex items-center justify-center shrink-0 text-on-surface"><i data-lucide="${escapeHtml(iconName || 'box')}" class="${iconClass}"></i></div>`;
+  }
+
   function renderDynamicSections(pageFile) {
     if (!STUDIO_DATA) return;
+
+    // Home Page (index.html)
+    if (pageFile === 'index.html') {
+      const h = STUDIO_DATA.home || {};
+      const heroSec = document.querySelector('section[aria-label="Hero"]');
+      if (heroSec) {
+        const badgeTxt = heroSec.querySelector('[role="status"] span');
+        if (badgeTxt && h.badge) badgeTxt.textContent = h.badge;
+        const h1 = heroSec.querySelector('h1');
+        if (h1 && (h.titlePrefix || h.titleAccent)) {
+          h1.innerHTML = `${escapeHtml(h.titlePrefix || 'Hank')}<span class="text-accent-hover">${escapeHtml(h.titleAccent || 'Studio.')}</span>`;
+        }
+        const priTxt = heroSec.querySelector('a[href="products.html"] span');
+        if (priTxt && h.primaryBtn) priTxt.textContent = h.primaryBtn;
+        const secTxt = heroSec.querySelector('a[href="free-tools.html"] span');
+        if (secTxt && h.secondaryBtn) secTxt.textContent = h.secondaryBtn;
+      }
+
+      const featHeading = document.getElementById('featured-products-heading');
+      if (featHeading && h.featuredHeading) featHeading.textContent = h.featuredHeading;
+      const toolsHeading = document.getElementById('free-tools-heading');
+      if (toolsHeading && h.webToolsHeading) toolsHeading.textContent = h.webToolsHeading;
+
+      // Render Featured Products on Home
+      const featGrid = document.querySelector('#products .grid');
+      if (featGrid && Array.isArray(STUDIO_DATA.products)) {
+        featGrid.innerHTML = STUDIO_DATA.products.slice(0, 4).map((p) => {
+          const plats = Array.isArray(p.platforms) ? p.platforms : ['web'];
+          const platBadges = plats.slice(0, 2).map((pl) => {
+            const label = pl.charAt(0).toUpperCase() + pl.slice(1);
+            const iconName = pl === 'android' ? 'smartphone' : pl === 'desktop' ? 'monitor' : 'globe';
+            return `<span class="inline-flex items-center gap-1.5"><i data-lucide="${iconName}" class="w-3.5 h-3.5"></i><span class="font-label text-label-sm">${escapeHtml(label)}</span></span>`;
+          }).join('');
+          return `
+            <article class="h-full bg-surface border border-border hover:bg-surface-elevated rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-lg transition-colors duration-card-hover ease-card-hover">
+              <header class="flex items-start gap-gutter-md">
+                ${renderLogoHtml(p.logoUrl, p.icon || 'box', 'w-10 h-10', 'w-5 h-5')}
+                <div class="min-w-0 flex-1 flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between gap-gutter-xs flex-wrap">
+                    <h3 class="font-title text-title-sm text-on-surface truncate">${escapeHtml(p.name)}</h3>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <span class="font-mono text-mono-xs px-1.5 py-0.5 rounded-sm bg-badge-surface text-badge-text border border-badge-border">${escapeHtml(p.version)}</span>
+                      ${p.sizeMb ? `<span class="font-mono text-mono-xs px-1.5 py-0.5 rounded-sm bg-surface-elevated text-on-surface-secondary border border-border">${escapeHtml(p.sizeMb)}</span>` : ''}
+                    </div>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-secondary text-pretty">${escapeHtml(p.description)}</p>
+                </div>
+              </header>
+              <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-border-subtle">
+                <div class="flex items-center gap-gutter-md text-on-surface-secondary">${platBadges}</div>
+                <a href="products.html" aria-label="View ${escapeHtml(p.name)} details" class="w-7 h-7 rounded-full border border-border flex items-center justify-center text-on-surface-secondary hover:text-on-surface hover:bg-surface transition-colors">
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </a>
+              </footer>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // Render Custom Home Blocks (if any added in Developer Console)
+      let customContainer = document.getElementById('hs-home-custom-blocks');
+      if (Array.isArray(h.customBlocks) && h.customBlocks.length > 0) {
+        if (!customContainer) {
+          customContainer = document.createElement('section');
+          customContainer.id = 'hs-home-custom-blocks';
+          customContainer.className = 'grid grid-cols-1 md:grid-cols-2 gap-gutter-lg';
+          const mainEl = document.querySelector('main');
+          const toolsSec = document.getElementById('free-tools');
+          if (mainEl && toolsSec) mainEl.insertBefore(customContainer, toolsSec.nextSibling);
+        }
+        customContainer.innerHTML = h.customBlocks.map((b) => {
+          const hasUrl = Boolean(b.url && /^https?:\/\//i.test(b.url));
+          return `
+            <div class="bg-surface border border-border rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-md">
+              <div>
+                <h3 class="font-title text-title-md text-on-surface">${escapeHtml(b.title)}</h3>
+                <p class="font-body text-body-sm text-on-surface-secondary mt-1">${escapeHtml(b.description)}</p>
+              </div>
+              ${hasUrl ? `<div><a href="${escapeHtml(b.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-label-md text-accent-hover hover:underline"><span>${escapeHtml(b.linkLabel || 'Open')}</span><i data-lucide="external-link" class="w-3.5 h-3.5"></i></a></div>` : ''}
+            </div>
+          `;
+        }).join('');
+      } else if (customContainer) {
+        customContainer.remove();
+      }
+    }
 
     if (pageFile === 'products.html' && Array.isArray(STUDIO_DATA.products)) {
       const grid = document.querySelector('section[aria-label="Product catalog"]');
@@ -530,19 +623,18 @@
             return `<span class="inline-flex items-center gap-1.5"><i data-lucide="${iconName}" class="w-3.5 h-3.5"></i><span class="font-label text-label-sm">${escapeHtml(label)}</span></span>`;
           }).join('');
           const dlHref = p.downloadUrl || 'downloads.html';
-          const isExt = /^https?:\/\//i.test(dlHref);
+          const isExt = /^https?:\/\//i.test(dlHref) || dlHref.startsWith('uploads/');
           return `
             <article data-platforms="${escapeHtml(plats.join(' '))}" class="product-card h-full bg-surface border border-border rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-lg">
               <div class="flex flex-col gap-gutter-lg">
                 <header class="flex items-start justify-between gap-gutter-md">
                   <div class="flex items-start gap-gutter-md">
-                    <div class="w-11 h-11 rounded-DEFAULT bg-surface-elevated border border-border flex items-center justify-center shrink-0 text-on-surface">
-                      <i data-lucide="${escapeHtml(p.icon || 'box')}" class="w-5 h-5"></i>
-                    </div>
+                    ${renderLogoHtml(p.logoUrl, p.icon || 'box', 'w-11 h-11', 'w-5 h-5')}
                     <div class="flex flex-col gap-gutter-xs">
                       <div class="flex items-center gap-gutter-sm flex-wrap">
                         <h2 class="font-title text-title-md text-on-surface">${escapeHtml(p.name)}</h2>
                         <span class="font-mono text-mono-xs px-1.5 py-0.5 rounded-sm bg-badge-surface text-badge-text border border-badge-border">${escapeHtml(p.version)}</span>
+                        ${p.sizeMb ? `<span class="font-mono text-mono-xs px-1.5 py-0.5 rounded-sm bg-surface-elevated text-on-surface-secondary border border-border">${escapeHtml(p.sizeMb)}</span>` : ''}
                       </div>
                       <p class="font-body text-body-sm text-on-surface-secondary">${escapeHtml(p.description)}</p>
                     </div>
@@ -605,16 +697,17 @@
       if (pageFile === 'index.html') {
         const homeToolsGrid = document.querySelector('#free-tools .lg\\:col-span-9');
         if (homeToolsGrid) {
-          homeToolsGrid.innerHTML = STUDIO_DATA.freeTools.slice(0, 8).map((t) => {
+          homeToolsGrid.innerHTML = STUDIO_DATA.freeTools.map((t) => {
             const hasUrl = Boolean(t.url && /^https?:\/\//i.test(t.url));
             const href = hasUrl ? t.url : `#${t.id}`;
             return `
               <a href="${escapeHtml(href)}" ${hasUrl ? 'target="_blank" rel="noopener noreferrer"' : ''} data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-border hover:bg-surface-elevated rounded-DEFAULT px-gutter-md py-gutter-md flex items-center justify-between gap-gutter-xs transition-colors duration-card-hover ease-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
                 <span class="flex items-center gap-gutter-sm min-w-0">
-                  <span class="w-8 h-8 rounded-DEFAULT bg-accent-tint border border-accent-border flex items-center justify-center text-accent-hover shrink-0">
-                    <i data-lucide="${escapeHtml(t.icon || 'wrench')}" class="w-4 h-4"></i>
+                  ${renderLogoHtml(t.logoUrl, t.icon || 'wrench', 'w-8 h-8', 'w-4 h-4')}
+                  <span class="min-w-0 flex flex-col">
+                    <span class="font-label text-label-md text-on-surface truncate">${escapeHtml(t.name)}</span>
+                    ${t.sizeMb ? `<span class="font-mono text-[10px] text-on-surface-muted">${escapeHtml(t.sizeMb)}</span>` : ''}
                   </span>
-                  <span class="font-label text-label-md text-on-surface truncate">${escapeHtml(t.name)}</span>
                 </span>
                 <i data-lucide="${hasUrl ? 'external-link' : 'chevron-right'}" class="w-4 h-4 text-on-surface-secondary shrink-0"></i>
               </a>
@@ -630,10 +723,11 @@
             return `
               <a href="${escapeHtml(href)}" ${hasUrl ? 'target="_blank" rel="noopener noreferrer"' : ''} data-category="${escapeHtml((t.category || 'utility').toLowerCase())}" class="tool-card bg-surface border border-border hover:bg-surface-elevated rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-lg transition-colors duration-card-hover ease-card-hover">
                 <div class="flex items-start justify-between gap-gutter-md">
-                  <div class="w-10 h-10 rounded-DEFAULT bg-accent-tint border border-accent-border flex items-center justify-center text-accent-hover shrink-0">
-                    <i data-lucide="${escapeHtml(t.icon || 'wrench')}" class="w-5 h-5"></i>
+                  ${renderLogoHtml(t.logoUrl, t.icon || 'wrench', 'w-10 h-10', 'w-5 h-5')}
+                  <div class="flex items-center gap-1.5">
+                    ${t.sizeMb ? `<span class="font-mono text-mono-xs px-2 py-0.5 rounded-sm bg-badge-surface text-badge-text border border-badge-border">${escapeHtml(t.sizeMb)}</span>` : ''}
+                    <span class="font-mono text-mono-xs px-2 py-0.5 rounded-sm bg-surface-elevated border border-border text-on-surface-secondary">${escapeHtml(t.category || 'Web')}</span>
                   </div>
-                  <span class="font-mono text-mono-xs px-2 py-0.5 rounded-sm bg-surface-elevated border border-border text-on-surface-secondary">${escapeHtml(t.category || 'Web')}</span>
                 </div>
                 <div class="flex flex-col gap-gutter-xs">
                   <div class="flex items-center justify-between gap-2">
@@ -670,6 +764,31 @@
         const bioPs = missionSection.querySelectorAll('p.font-body.text-body-md');
         if (bioPs[0] && a.bio1) bioPs[0].textContent = a.bio1;
         if (bioPs[1] && a.bio2) bioPs[1].textContent = a.bio2;
+
+        // Update 3 principle cards if present
+        if (Array.isArray(a.principles)) {
+          const pBtns = missionSection.querySelectorAll('.lg\\:col-span-5 button');
+          pBtns.forEach((btn, idx) => {
+            if (a.principles[idx]) {
+              const t = btn.querySelector('.font-title');
+              if (t) t.textContent = a.principles[idx].title;
+            }
+          });
+        }
+      }
+
+      // Update bottom 3 stats cards if present
+      if (Array.isArray(a.stats)) {
+        const statCards = document.querySelectorAll('section[aria-label="Studio overview metrics"] > div, main > section:last-of-type > div');
+        statCards.forEach((card, idx) => {
+          if (!a.stats[idx]) return;
+          const val = card.querySelector('.font-display, .text-display-lg, .text-3xl, .text-2xl');
+          const title = card.querySelector('.font-title');
+          const sub = card.querySelector('.font-body');
+          if (val) val.textContent = a.stats[idx].value;
+          if (title) title.textContent = a.stats[idx].title;
+          if (sub) sub.textContent = a.stats[idx].subtitle;
+        });
       }
     }
   }
