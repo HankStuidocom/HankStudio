@@ -177,6 +177,16 @@
       "url": "https://grocery-mom-app.vercel.app",
       "description": "Grocery Manager",
       "icon": "shopping-cart"
+    },
+    {
+      "id": "cricket-auction",
+      "name": "Cricket Auction",
+      "category": "Web",
+      "sizeMb": "",
+      "logoUrl": "",
+      "url": "https://cricket-auction-2026.vercel.app",
+      "description": "Cricket Game",
+      "icon": "cricket-bat"
     }
   ]
 }
