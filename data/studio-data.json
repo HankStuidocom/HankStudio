@@ -187,6 +187,16 @@
       "url": "https://cricket-auction-2026.vercel.app",
       "description": "Cricket Game",
       "icon": "cricket-bat"
+    },
+    {
+      "id": "brg-bot",
+      "name": "BRG - BOT",
+      "category": "Web",
+      "sizeMb": "",
+      "logoUrl": "",
+      "url": "https://hankstudio.edgeone.app",
+      "description": "Google Survey Fake Filler",
+      "icon": "shield"
     }
   ]
 }
