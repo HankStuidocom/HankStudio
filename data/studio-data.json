@@ -70,7 +70,7 @@
       "id": "grocerymom",
       "name": "GroceryMom",
       "version": "v2.5",
-      "sizeMb": "14.2 MB",
+      "sizeMb": "7.98 MB",
       "logoUrl": "",
       "description": "Smart grocery and budget management app.",
       "platforms": [
@@ -78,7 +78,7 @@
         "web"
       ],
       "icon": "shopping-cart",
-      "downloadUrl": "https://github.com/HankStuidocom/GroceryMom",
+      "downloadUrl": "https://www.mediafire.com/file/n1c9ps7iwrpmaaq/GroceryMom-v2.6.apk/file",
       "launchUrl": "downloads.html",
       "status": "Active"
     },
@@ -102,15 +102,15 @@
       "id": "velxora",
       "name": "Velxora PDF Editor",
       "version": "v1.2",
-      "sizeMb": "18.5 MB",
+      "sizeMb": "6.77",
       "logoUrl": "",
       "description": "Fast, open-source PDF editor built for local document workflows.",
       "platforms": [
-        "desktop",
-        "web"
+        "web",
+        "desktop"
       ],
       "icon": "file-text",
-      "downloadUrl": "https://github.com/HankStuidocom/VELXORA-Open-PDF-Editor",
+      "downloadUrl": "https://www.mediafire.com/file/8ggcj6ypxrouo6s/Velxora+-+PDF+Editor.zip/file",
       "launchUrl": "downloads.html",
       "status": "Active"
     }
