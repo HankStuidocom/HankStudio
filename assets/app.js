@@ -578,8 +578,12 @@
   };
 
   function triggerStreamDownload(url, fallbackName) {
+    let resolvedUrl = url;
+    if (url.startsWith('uploads/') && /web\.app$|firebaseapp\.com$/i.test(window.location.hostname)) {
+      resolvedUrl = `https://hankstuidocom.github.io/HankStudio/${url}`;
+    }
     const link = document.createElement('a');
-    link.href = url;
+    link.href = resolvedUrl;
     link.style.display = 'none';
     if (url.startsWith('uploads/')) {
       link.download = url.split('/').pop() || fallbackName || 'download';
@@ -1024,17 +1028,106 @@
       }
     });
 
-    // Newsletter form feedback + persistence
+    // Firebase Stay Updated (Google Gmail Sign-In + Email Subscribe -> Firestore)
+    const FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyBdutTgoMOPzzJHDZvVBOD2YsvRbuGyAVE',
+      authDomain: 'hankstudio-hub.firebaseapp.com',
+      projectId: 'hankstudio-hub',
+      storageBucket: 'hankstudio-hub.firebasestorage.app',
+      messagingSenderId: '1078680530523',
+      appId: '1:1078680530523:web:d241a28a2321899911197e'
+    };
+
+    const loadScriptOnce = (src) => new Promise((resolve, reject) => {
+      if (document.querySelector(`script[src="${src}"]`)) return resolve();
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+
+    const ensureFirebase = async () => {
+      if (!window.firebase) {
+        await loadScriptOnce('https://www.gstatic.com/firebasejs/11.6.0/firebase-app-compat.js');
+        await loadScriptOnce('https://www.gstatic.com/firebasejs/11.6.0/firebase-auth-compat.js');
+        await loadScriptOnce('https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore-compat.js');
+      }
+      if (!firebase.apps.length) {
+        firebase.initializeApp(FIREBASE_CONFIG);
+      }
+      return firebase;
+    };
+
+    const saveSubscriberToFirestore = async (fb, { email, displayName = '', uid = '', provider = 'email' }) => {
+      const db = fb.firestore();
+      const docId = provider === 'google' && uid
+        ? uid
+        : email.toLowerCase().replace(/[^a-z0-9._-]/g, '_');
+      await db.collection('subscribers').doc(docId).set({
+        email,
+        displayName,
+        uid,
+        provider,
+        subscribedAt: fb.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+    };
+
+    // Newsletter form feedback + Google Gmail Sign-In
     const newsletterForm = document.getElementById('newsletter-form');
     if (newsletterForm && !newsletterForm.dataset.hsBound) {
       newsletterForm.dataset.hsBound = '1';
-      newsletterForm.addEventListener('submit', (e) => {
+
+      // Add Google Sign-In button next to Subscribe if not already present
+      if (!document.getElementById('hs-google-signin-btn')) {
+        const gBtn = document.createElement('button');
+        gBtn.id = 'hs-google-signin-btn';
+        gBtn.type = 'button';
+        gBtn.className = 'inline-flex items-center justify-center gap-2 px-gutter-md py-gutter-sm rounded-DEFAULT bg-canvas border border-border hover:bg-surface-elevated text-on-surface text-label-md transition-colors shrink-0';
+        gBtn.innerHTML = `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.25-.96 2.31-2.04 3.02l3.3 2.56c1.92-1.77 3.04-4.38 3.04-7.48 0-.72-.06-1.41-.19-2.08H12z"/><path fill="#34A853" d="M12 22c2.75 0 5.06-.91 6.75-2.47l-3.3-2.56c-.91.61-2.08.97-3.45.97-2.65 0-4.9-1.79-5.7-4.2H2.89v2.64A9.99 9.99 0 0 0 12 22z"/><path fill="#4A90E2" d="M6.3 13.74A5.99 5.99 0 0 1 6 12c0-.6.11-1.19.3-1.74V7.62H2.89A9.99 9.99 0 0 0 2 12c0 1.61.39 3.14 1.09 4.38l3.21-2.64z"/><path fill="#FBBC05" d="M12 6.06c1.5 0 2.84.52 3.9 1.53l2.92-2.92C17.05 3.02 14.74 2 12 2A9.99 9.99 0 0 0 2.89 7.62l3.41 2.64c.8-2.41 3.05-4.2 5.7-4.2z"/></svg><span>Gmail Sign In</span>`;
+        newsletterForm.appendChild(gBtn);
+
+        const savedUser = localStorage.getItem('hs_gmail_user');
+        if (savedUser) {
+          gBtn.querySelector('span').textContent = savedUser;
+        }
+
+        gBtn.addEventListener('click', async () => {
+          try {
+            const fb = await ensureFirebase();
+            const provider = new fb.auth.GoogleAuthProvider();
+            const cred = await fb.auth().signInWithPopup(provider);
+            const user = cred.user;
+            if (user && user.email) {
+              localStorage.setItem('hs_gmail_user', user.email);
+              gBtn.querySelector('span').textContent = user.email;
+              await saveSubscriberToFirestore(fb, {
+                email: user.email,
+                displayName: user.displayName || '',
+                uid: user.uid,
+                provider: 'google'
+              }).catch(() => {});
+              showToast(`Signed in & subscribed as ${user.email}`, 'success');
+            }
+          } catch (err) {
+            showToast(err?.message || 'Google Sign-In unavailable', 'warn');
+          }
+        });
+      }
+
+      newsletterForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const email = document.getElementById('newsletter-email');
         const label = document.getElementById('subscribe-label');
-        if (email && email.value.trim()) {
+        const val = email ? email.value.trim() : '';
+        if (val) {
           if (label) label.textContent = 'Subscribed ✓';
-          showToast(`Subscribed ${email.value.trim()} to HankStudio updates`, 'success');
+          try {
+            const fb = await ensureFirebase();
+            await saveSubscriberToFirestore(fb, { email: val, provider: 'email' });
+          } catch {}
+          showToast(`Subscribed ${val} to HankStudio updates`, 'success');
           email.value = '';
         }
       });
