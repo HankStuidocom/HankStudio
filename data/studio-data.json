@@ -201,6 +201,16 @@
       "url": "https://hankstudio.edgeone.app",
       "description": "Google Survey Fake Filler",
       "icon": "shield"
+    },
+    {
+      "id": "attendease",
+      "name": "AttendEase",
+      "category": "Web",
+      "sizeMb": "",
+      "logoUrl": "",
+      "url": "https://attendease-chi.vercel.app",
+      "description": "AttendEase is your smart college attendance companion that tracks daily classes, calculates safe bunks, and keeps your semester on target effortlessly—use promo code FREE10 in your Profile to unlock",
+      "icon": "attendance"
     }
   ]
 }
