@@ -88,7 +88,7 @@
       "id": "attendease",
       "name": "AttendEase",
       "version": "v8.5",
-      "sizeMb": "11.8 MB",
+      "sizeMb": "6.28 MB",
       "logoUrl": "",
       "description": "Student attendance tracker and safe bunk calculator with cloud sync.",
       "platforms": [
@@ -96,7 +96,9 @@
         "web"
       ],
       "icon": "calendar-check",
-      "downloadUrl": "https://github.com/HankStuidocom/AttendEase-v8.5",
+      "downloadUrl": "uploads/AttendEase.apk",
+      "storageKey": "",
+      "fileName": "AttendEase.apk",
       "launchUrl": "downloads.html",
       "status": "Active"
     },
