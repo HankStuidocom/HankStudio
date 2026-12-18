@@ -95,6 +95,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     html { scroll-behavior: smooth; }
   </style>
   <link rel="stylesheet" href="assets/styles.css">
+  <link rel="icon" type="image/jpeg" href="images/hankstudio-logo.jpg">
 </head>
 <body class="bg-canvas text-on-surface font-body antialiased selection:bg-accent selection:text-on-primary">
 
@@ -107,7 +108,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="flex flex-col gap-gutter-lg">
         <div class="flex items-center justify-between px-gutter-xs pt-gutter-xs">
           <a href="index.html" class="flex items-center gap-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-DEFAULT">
-            <span class="w-8 h-8 rounded-DEFAULT bg-primary flex items-center justify-center text-on-primary font-headline text-title-md shrink-0">H</span>
+            <img src="images/hankstudio-logo.jpg" alt="HankStudio logo" class="w-8 h-8 rounded-DEFAULT object-cover shrink-0 border border-border">
             <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">HankStudio</span>
           </a>
           <button id="sidebar-close" type="button" aria-label="Close navigation" class="lg:hidden p-1.5 rounded-DEFAULT text-on-surface-secondary hover:text-on-surface hover:bg-surface-elevated">
