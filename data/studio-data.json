@@ -104,7 +104,7 @@
       "id": "velxora",
       "name": "Velxora PDF Editor",
       "version": "v1.2",
-      "sizeMb": "6.77 MB",
+      "sizeMb": "6.8 MB",
       "logoUrl": "",
       "description": "Fast, open-source PDF editor built for local document workflows.",
       "platforms": [
@@ -112,7 +112,9 @@
         "desktop"
       ],
       "icon": "file-text",
-      "downloadUrl": "https://www.mediafire.com/file/8ggcj6ypxrouo6s/Velxora+-+PDF+Editor.zip/file",
+      "downloadUrl": "uploads/Velxora_-_PDF_Editor.zip",
+      "storageKey": "",
+      "fileName": "Velxora_-_PDF_Editor.zip",
       "launchUrl": "downloads.html",
       "status": "Active"
     }
