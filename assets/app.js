@@ -1104,7 +1104,6 @@
     closeMobileDrawer();
 
     const currentMain = document.querySelector('main');
-    if (currentMain) currentMain.classList.add('hs-transition-out');
 
     try {
       const html = await fetchPage(targetUrl.href);
@@ -1116,9 +1115,6 @@
         window.location.href = targetUrl.href;
         return;
       }
-
-      // Wait briefly for fade-out
-      await new Promise((r) => setTimeout(r, 110));
 
       currentMain.replaceWith(nextMain);
       nextMain.classList.add('hs-transition-in');
@@ -1200,6 +1196,17 @@
     updateSidebarActive(getPageFile(window.location.href));
     initPageHooks();
     if (window.lucide) lucide.createIcons();
+
+    // Background prefetch all pages for instant 0ms switching
+    const prefetchAll = () => {
+      ['index.html', 'products.html', 'free-tools.html', 'downloads.html', 'about.html', 'contact.html'].forEach((p) => {
+        if (p !== getPageFile(window.location.href)) {
+          fetchPage(p).catch(() => {});
+        }
+      });
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(prefetchAll);
+    else setTimeout(prefetchAll, 150);
   };
 
   if (document.readyState === 'loading') {
