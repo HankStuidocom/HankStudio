@@ -510,8 +510,24 @@
       .replace(/"/g, '&quot;');
   }
 
-  async function loadStudioData() {
-    if (STUDIO_DATA) return STUDIO_DATA;
+  const DATA_CACHE_KEY = 'hs_cached_studio_data';
+
+  function readCachedStudioData() {
+    try {
+      const raw = localStorage.getItem(DATA_CACHE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return null;
+  }
+
+  function writeCachedStudioData(data) {
+    try {
+      localStorage.setItem(DATA_CACHE_KEY, JSON.stringify(data));
+    } catch {}
+  }
+
+  async function loadStudioData(forceFresh = false) {
+    if (STUDIO_DATA && !forceFresh) return STUDIO_DATA;
     const isLocal = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
     if (!isLocal) {
       try {
@@ -521,6 +537,7 @@
         );
         if (apiRes.ok) {
           STUDIO_DATA = await apiRes.json();
+          writeCachedStudioData(STUDIO_DATA);
           return STUDIO_DATA;
         }
       } catch {}
@@ -529,6 +546,7 @@
       const res = await fetch(`data/studio-data.json?t=${Date.now()}`, { cache: 'no-store' });
       if (res.ok) {
         STUDIO_DATA = await res.json();
+        writeCachedStudioData(STUDIO_DATA);
       }
     } catch {}
     return STUDIO_DATA;
@@ -1285,10 +1303,27 @@
 
   // Boot on initial page load
   const boot = async () => {
-    await loadStudioData();
-    updateSidebarActive(getPageFile(window.location.href));
-    initPageHooks();
-    if (window.lucide) lucide.createIcons();
+    const cached = readCachedStudioData();
+    if (cached) {
+      STUDIO_DATA = cached;
+      updateSidebarActive(getPageFile(window.location.href));
+      initPageHooks();
+      if (window.lucide) lucide.createIcons();
+
+      // Revalidate live studio-data.json in background and update if changed
+      const prevJson = JSON.stringify(cached);
+      loadStudioData(true).then((fresh) => {
+        if (fresh && JSON.stringify(fresh) !== prevJson) {
+          initPageHooks();
+          if (window.lucide) lucide.createIcons();
+        }
+      });
+    } else {
+      await loadStudioData(true);
+      updateSidebarActive(getPageFile(window.location.href));
+      initPageHooks();
+      if (window.lucide) lucide.createIcons();
+    }
 
     // Background prefetch all pages for instant 0ms switching
     const prefetchAll = () => {
