@@ -984,12 +984,12 @@
 
       // Update bottom 3 stats cards if present
       if (Array.isArray(a.stats)) {
-        const statCards = document.querySelectorAll('section[aria-label="Studio overview metrics"] > div, main > section:last-of-type > div');
+        const statCards = document.querySelectorAll('section[aria-label="Studio overview metrics"] > div');
         statCards.forEach((card, idx) => {
           if (!a.stats[idx]) return;
-          const val = card.querySelector('.font-display, .text-display-lg, .text-3xl, .text-2xl');
-          const title = card.querySelector('.font-title');
-          const sub = card.querySelector('.font-body');
+          const val = card.querySelector('.font-headline, .font-display') || card.children[0];
+          const title = card.querySelector('.font-label, .font-title') || card.children[1];
+          const sub = card.querySelector('.font-body') || card.children[2];
           if (val) val.textContent = a.stats[idx].value;
           if (title) title.textContent = a.stats[idx].title;
           if (sub) sub.textContent = a.stats[idx].subtitle;
