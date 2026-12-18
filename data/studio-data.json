@@ -31,8 +31,8 @@
     "badge1": "B.Com (General)",
     "badge2": "Pursuing MBA",
     "missionTitle": "Built for Reliability, Speed & Everyday Clarity",
-    "bio1": "Having completed a B.Com (General) and currently pursuing an MBA, I combine structured business thinking with focused software engineering to build tools that solve real workflows without unnecessary complexity.",
-    "bio2": "Every HankStudio release—from GroceryMom and AttendEase to Velxora PDF Editor and our browser utilities—is held to strict software quality standards: lightweight installers, clean architecture, responsive performance, and dependable offline-first privacy.",
+    "bio1": "Thank you for visiting my page. Every app and tool here is safe to download and built for everyday clarity. If you spot any bugs or need help please contact me anytime so I can fix and improve it.",
+    "bio2": "Every HankStudio - browser utilities is held to strict software quality standards: lightweight installers, clean architecture, responsive performance, and dependable offline-first privacy.",
     "principles": [
       {
         "title": "Lightweight by Design",
@@ -49,12 +49,12 @@
     ],
     "stats": [
       {
-        "value": "4",
+        "value": "3",
         "title": "Core Software Products",
-        "subtitle": "Across Android, Windows, and Web"
+        "subtitle": "Android, Windows"
       },
       {
-        "value": "8+",
+        "value": "4",
         "title": "Web Tools & Utilities",
         "subtitle": "Zero sign-up, instant browser execution"
       },
