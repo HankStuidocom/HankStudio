@@ -108,7 +108,7 @@
       "version": "v1.2",
       "sizeMb": "6.8 MB",
       "logoUrl": "",
-      "description": "Fast, open-source PDF editor built for local document workflows.",
+      "description": "Fast, open-source PDF editor built for local document workflows. Note: Bug Not Fully develop.",
       "platforms": [
         "web",
         "desktop"
@@ -171,7 +171,7 @@
       "sizeMb": "",
       "logoUrl": "",
       "url": "https://openpdf-editor-vexlora.vercel.app",
-      "description": "PDF Edit",
+      "description": "Note : Bug Not Fully Develop",
       "icon": "file-text"
     },
     {
