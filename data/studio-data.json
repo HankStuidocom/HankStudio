@@ -213,6 +213,16 @@
       "url": "https://attendease-chi.vercel.app",
       "description": "AttendEase is your smart college attendance calculates safe bunks. Promo code FREE10",
       "icon": "attendance"
+    },
+    {
+      "id": "agentx",
+      "name": "AgentX",
+      "category": "Web",
+      "sizeMb": "",
+      "logoUrl": "",
+      "url": "https://hankstudio-agentx.vercel.app/",
+      "description": "AI AgentX  AgentX—I can draft messages, summary, analysis and send emails via Gmail",
+      "icon": "code"
     }
   ]
 }
